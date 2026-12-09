@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const GAME_WIDTH = 1280;
 const GAME_HEIGHT = 720;
-const THROW_BUTTON = { x: 1170, y: 380 };
+const TAP_POINT = { x: 900, y: 520 };
 const PAUSE_BUTTON = { x: GAME_WIDTH - 52, y: 46 };
 const SAVE_KEY = "rumbo-a-navidad";
 
@@ -136,19 +136,17 @@ test("the canvas keeps the 16:9 game inside the screen", async ({ page }) => {
 });
 
 test("the space bar throws a gift after takeoff", async ({ page, isMobile }) => {
-  test.skip(isMobile, "Tablets throw with the on-screen button");
+  test.skip(isMobile, "Tablets throw with a tap");
   await openLevel(page);
-  await expect(page.locator("body")).toHaveAttribute("data-throw-button", "hidden");
 
   await throwUntilAGiftLeaves(page, () => page.keyboard.press("Space"));
 });
 
-test("the on-screen button throws a gift after takeoff", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "Only touch tablets need the button");
+test("a tap on the screen throws a gift after takeoff", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Only touch tablets throw with a tap");
   await openLevel(page);
-  await expect(page.locator("body")).toHaveAttribute("data-throw-button", "visible");
 
-  const point = await gamePoint(page, THROW_BUTTON.x, THROW_BUTTON.y);
+  const point = await gamePoint(page, TAP_POINT.x, TAP_POINT.y);
   await throwUntilAGiftLeaves(page, () => page.touchscreen.tap(point.x, point.y));
 });
 

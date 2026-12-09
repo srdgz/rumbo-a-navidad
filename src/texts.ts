@@ -29,12 +29,11 @@ export const texts = {
     delivered: (delivered: number, min: number) =>
       delivered >= min ? `Entregados ${delivered} ✓` : `Entregados ${delivered} / ${min}`,
     gifts: (gifts: number) => `× ${gifts}`,
-    throw: "Lanzar",
     level: (id: number, name: string) => `Nivel ${id} · ${name}`,
   },
   hints: {
     keyboard: "↑ ↓ para volar · Espacio o Intro para lanzar el regalo",
-    touch: "Arrastra a la izquierda para volar · Toca el botón para lanzar",
+    touch: "Arrastra el dedo para volar · Toca la pantalla para lanzar el regalo",
     now: "¡Ahora! Lanza el regalo",
     early: "Suelta el regalo un poco antes: la línea de puntos te ayuda",
   },

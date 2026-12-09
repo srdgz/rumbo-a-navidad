@@ -214,20 +214,15 @@ export class LevelScene extends Phaser.Scene {
     const info: LevelInfo = { id: this.level.id, name: this.level.name, tutorial: this.tutorial };
     this.registry.set(RegistryKeys.level, info);
 
-    const onThrow = () => {
-      this.tryThrow();
-    };
     const onPause = () => {
       this.openPause();
     };
-    this.events.on(LevelEvents.throw, onThrow);
     this.events.on(LevelEvents.pause, onPause);
     this.game.events.on(Phaser.Core.Events.BLUR, onPause);
     this.game.events.on(Phaser.Core.Events.HIDDEN, onPause);
     this.input.keyboard?.on("keydown-P", onPause);
     this.input.keyboard?.on("keydown-ESC", onPause);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.events.off(LevelEvents.throw, onThrow);
       this.events.off(LevelEvents.pause, onPause);
       this.game.events.off(Phaser.Core.Events.BLUR, onPause);
       this.game.events.off(Phaser.Core.Events.HIDDEN, onPause);

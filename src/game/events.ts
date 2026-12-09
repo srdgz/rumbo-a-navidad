@@ -1,5 +1,4 @@
 export const LevelEvents = {
-  throw: "level-throw",
   pause: "level-pause",
   hint: "level-hint",
 } as const;
