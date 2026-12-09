@@ -84,7 +84,7 @@ Los niveles se escriben con las funciones de `src/levels/build.ts` (`house`, `ho
 | `star`, `cookie`, `giftbox`, `bell` | `x`, `y`                                           | Centro. Se recogen tocándolas con el trineo                                                                    |
 
 - **Chimeneas:** `normal`, `lit` (encendida) o `special` (la de casa, solo al final del nivel 8, +500 puntos). Para las estrellas y para el total de «Regalos entregados» cuentan las normales y la especial.
-- Los textos de ayuda del nivel 1 se añaden en la Fase 3.
+- Las ayudas del nivel 1 (cámara lenta y «¡Ahora!» en la primera chimenea) están en [01 · Diseño](01-diseno-juego.md#ayudas-para-aprender).
 
 ### Atajos de desarrollo
 
@@ -96,7 +96,9 @@ Con `npm run dev`, o con `?dev` en la dirección, se ven las teclas abajo a la i
 | F     | Salta casi a la meta                                                                               |
 | H     | Muestra las cajas de choque (trineo, obstáculos, edificios, cosas que recoger y bocas de chimenea) |
 
-Con `?nivel=N` en la dirección se empieza directamente en el nivel N, también en la tablet. Hasta que llegue el mapa (Fase 3), al completar un nivel el botón «Siguiente» lleva al siguiente.
+En el mapa, la tecla **A** abre o cierra todos los niveles sin tocar el progreso guardado.
+
+Con `?nivel=N` en la dirección se empieza directamente en el nivel N, también en la tablet, sin pasar por la portada. Solo funciona al abrir la página: después se sigue por los menús y el resultado se guarda como en una partida normal.
 
 ## Validación automática
 

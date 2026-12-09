@@ -119,6 +119,8 @@ En el nivel 1 aparecen mensajes cortos en el momento justo, sin parar el juego m
 2. Primera chimenea: el juego se ralentiza un momento y aparece «¡Ahora! Lanza el regalo».
 3. Primer fallo: «Suelta el regalo un poco antes: la línea de puntos te ayuda».
 
+Estas ayudas salen hasta que se completa el nivel 1 por primera vez. En los demás niveles, al empezar se ve un momento «Nivel N · Nombre».
+
 ## Accesibilidad y bienestar
 
 - Textos grandes y en mayúsculas y minúsculas, con contraste alto sobre el cielo nocturno.
