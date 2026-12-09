@@ -7,6 +7,7 @@ const PAUSE_BUTTON = { x: GAME_WIDTH - 52, y: 46 };
 const SAVE_KEY = "rumbo-a-navidad";
 const ENDLESS_BUTTON = { x: GAME_WIDTH / 2 - 150, y: 580 };
 const GOLDEN_CARD = { x: GAME_WIDTH / 2 + 190, y: 420 };
+const INSTALL_HINT = { x: GAME_WIDTH / 2, y: 668 };
 const PAUSE_EXIT = { x: GAME_WIDTH / 2 + 150, y: GAME_HEIGHT / 2 - 40 };
 
 function collectErrors(page: Page): string[] {
@@ -210,4 +211,43 @@ test("the endless mode opens after level 8 and goes back to the title", async ({
   await pressGame(page, isMobile, PAUSE_EXIT);
   await expectScene(page, "title");
   expect(errors).toEqual([]);
+});
+
+test("Chrome can install the game and it plays offline", async ({ page, context, browserName }) => {
+  test.skip(browserName !== "chromium", "Chromium checks installability and the offline copy");
+  await page.goto("/");
+  await expectScene(page, "title");
+
+  const manifest = (await (await page.request.get("/manifest.webmanifest")).json()) as Record<
+    string,
+    unknown
+  >;
+  expect(manifest).toMatchObject({
+    name: "Rumbo a Navidad",
+    display: "fullscreen",
+    orientation: "landscape",
+  });
+  const cdp = await context.newCDPSession(page);
+  const { installabilityErrors } = (await cdp.send("Page.getInstallabilityErrors")) as {
+    installabilityErrors: unknown[];
+  };
+  expect(installabilityErrors).toEqual([]);
+
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await expectScene(page, "title");
+  await context.setOffline(false);
+});
+
+test("the iPad explains how to install the game", async ({ page, browserName }) => {
+  test.skip(browserName !== "webkit", "Only Safari on the iPad needs the instructions");
+  await page.goto("/");
+  await expectScene(page, "title");
+  await expect(page.locator("body")).toHaveAttribute("data-install", "apple");
+
+  await pressGame(page, true, INSTALL_HINT);
+  await expect(page.locator("body")).toHaveAttribute("data-install-help", "open");
 });

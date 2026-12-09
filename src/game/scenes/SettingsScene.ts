@@ -2,7 +2,9 @@ import * as Phaser from "phaser";
 import type { Difficulty } from "../../core/difficulty";
 import { resetProgress, withAudio, withDifficulty } from "../../core/progress";
 import { GAME_HEIGHT, GAME_WIDTH } from "../../core/world";
+import { installMode, onInstallChange, promptInstall } from "../../platform/install";
 import { publish } from "../../platform/testHooks";
+import { showAppleInstallHelp } from "../ui/installHelp";
 import { texts } from "../../texts";
 import { getSave, updateSave } from "../save";
 import { colors, textStyle } from "../style";
@@ -21,6 +23,7 @@ const LEFT = 290;
 export class SettingsScene extends Phaser.Scene {
   private returnTo: SettingsSceneData["returnTo"] = "title";
   private confirm: Phaser.GameObjects.Container | null = null;
+  private help: Phaser.GameObjects.Container | null = null;
 
   constructor() {
     super("settings");
@@ -30,6 +33,7 @@ export class SettingsScene extends Phaser.Scene {
     audio.music("menu");
     this.returnTo = returnTo;
     this.confirm = null;
+    this.help = null;
     const cx = GAME_WIDTH / 2;
     const save = getSave();
 
@@ -118,9 +122,10 @@ export class SettingsScene extends Phaser.Scene {
     );
 
     const status = this.add.text(cx, 610, "", textStyle(22, "#9fe3ff")).setOrigin(0.5);
+    const install = this.addInstallButton(cx + 170, 540);
     new Button(
       this,
-      cx,
+      install ? cx - 170 : cx,
       540,
       texts.settings.reset,
       () => {
@@ -134,10 +139,38 @@ export class SettingsScene extends Phaser.Scene {
     );
 
     this.input.keyboard?.on("keydown-ESC", () => {
-      if (this.confirm) this.closeConfirm();
+      if (this.help) this.help.destroy();
+      else if (this.confirm) this.closeConfirm();
       else this.back();
+      this.help = null;
     });
     publish({ scene: "settings" });
+  }
+
+  private addInstallButton(x: number, y: number): Button | null {
+    const mode = installMode();
+    if (mode === "none") return null;
+    const button = new Button(
+      this,
+      x,
+      y,
+      mode === "apple" ? texts.install.apple : texts.install.button,
+      () => {
+        if (installMode() === "apple") {
+          this.help = showAppleInstallHelp(this, () => {
+            this.help = null;
+          });
+        } else {
+          void promptInstall();
+        }
+      },
+      { width: 300, height: 62, fontSize: 26 },
+    );
+    const stop = onInstallChange((next) => {
+      if (next === "none") button.view.setVisible(false);
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, stop);
+    return button;
   }
 
   private back(): void {

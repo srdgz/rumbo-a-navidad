@@ -10,6 +10,9 @@ import { Depth, textStyle } from "../style";
 import { Backdrop } from "../systems/Backdrop";
 import { Button } from "../ui/Button";
 import { snowTitle } from "../ui/snowTitle";
+import { addFullscreenButton } from "../ui/FullscreenButton";
+import { showAppleInstallHelp } from "../ui/installHelp";
+import { installMode } from "../../platform/install";
 import type { NameSceneData } from "./NameScene";
 import type { SettingsSceneData } from "./SettingsScene";
 import { audio } from "../audio/AudioEngine";
@@ -85,6 +88,20 @@ export class TitleScene extends Phaser.Scene {
       new Button(this, cx, 585, texts.titleScreen.settings, settings, { ...small, width: 240 }).view.setDepth(
         Depth.popups,
       );
+    }
+
+    addFullscreenButton(this, GAME_WIDTH - 56, 52);
+    if (installMode() === "apple") {
+      new Button(
+        this,
+        cx,
+        668,
+        texts.install.titleHint,
+        () => {
+          showAppleInstallHelp(this, () => undefined);
+        },
+        { width: 600, height: 50, kind: "secondary", fontSize: 22 },
+      ).view.setDepth(Depth.popups);
     }
 
     this.input.keyboard?.once("keydown-ENTER", play);
