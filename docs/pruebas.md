@@ -45,3 +45,13 @@ Después de las fases 1, 2 y 4, la jugadora prueba el juego y se apunta aquí lo
 ¿Reconoce su casa en el nivel 8?
 
 ¿Va fluido en la tablet (sin tirones)?
+
+## Fase 6 · Instalada en la tablet
+
+| Comprobación                                                   | Android | iPad | Notas |
+| -------------------------------------------------------------- | ------- | ---- | ----- |
+| Se instala y aparece el icono en la pantalla de inicio         |         |      |       |
+| Se abre a pantalla completa y en horizontal                    |         |      |       |
+| En modo avión se abre y se juega un nivel entero               |         |      |       |
+| El progreso sigue ahí al cerrar y volver a abrir               |         |      |       |
+| Tras publicar un cambio, se estrena al abrir el juego otra vez |         |      |       |

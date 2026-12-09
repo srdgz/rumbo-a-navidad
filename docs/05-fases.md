@@ -72,4 +72,4 @@ Objetivo: **fases 0 a 4 listas el 20/12**, para tener margen antes de Nochebuena
 - **Criterio de hecho:**
   - Se instala en la tablet Android y se juega en modo avión.
   - En WebKit con iPad emulado se ven las instrucciones de instalación y el aviso de girar la pantalla. Si hay un iPad real disponible, se prueba también en él.
-  - Lighthouse marca la PWA como instalable.
+  - Chrome marca la PWA como instalable. Lighthouse ya no tiene categoría PWA, así que la prueba E2E lo pregunta a Chrome directamente (`Page.getInstallabilityErrors`) y además recarga el juego sin conexión.
