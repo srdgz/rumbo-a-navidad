@@ -1,4 +1,4 @@
-import type { ChimneyKind } from "./levels/types";
+import type { ChimneyKind, CollectibleKind } from "./levels/types";
 import { deliveryPoints, POINTS, streakMultiplier } from "./scoring";
 import { computeStars, type Stars } from "./stars";
 
@@ -8,7 +8,7 @@ export interface RunConfig {
   readonly hearts: number;
   readonly sack: number;
   readonly minDelivered: number;
-  readonly normalChimneys: number;
+  readonly targetChimneys: number;
 }
 
 export type DeliveryResult =
@@ -16,21 +16,29 @@ export type DeliveryResult =
       readonly type: "delivered";
       readonly points: number;
       readonly perfect: boolean;
+      readonly special: boolean;
       readonly multiplier: number;
     }
   | { readonly type: "repeat" }
   | { readonly type: "burned"; readonly points: number };
+
+export type CollectResult =
+  | { readonly type: "star"; readonly points: number }
+  | { readonly type: "cookie"; readonly healed: boolean }
+  | { readonly type: "giftbox" }
+  | { readonly type: "bell" };
 
 export interface RunResult {
   readonly completed: boolean;
   readonly outOfHearts: boolean;
   readonly delivered: number;
   readonly minDelivered: number;
-  readonly normalChimneys: number;
+  readonly targetChimneys: number;
   readonly heartsLost: number;
   readonly leftoverBonus: number;
   readonly score: number;
   readonly stars: Stars;
+  readonly bell: boolean;
 }
 
 export interface RunSnapshot {
@@ -41,6 +49,7 @@ export interface RunSnapshot {
   readonly minDelivered: number;
   readonly score: number;
   readonly streak: number;
+  readonly bell: boolean;
 }
 
 export class Run {
@@ -49,6 +58,7 @@ export class Run {
   private score = 0;
   private streak = 0;
   private heartsLost = 0;
+  private bell = false;
   private invulnerableUntil = Number.NEGATIVE_INFINITY;
   private readonly deliveredHouses = new Set<number>();
   private result: RunResult | null = null;
@@ -75,6 +85,7 @@ export class Run {
       minDelivered: this.config.minDelivered,
       score: this.score,
       streak: this.streak,
+      bell: this.bell,
     };
   }
 
@@ -95,13 +106,33 @@ export class Run {
 
     this.deliveredHouses.add(houseId);
     this.streak += 1;
-    const points = deliveryPoints(perfect, this.streak);
+    const special = chimney === "special";
+    const points = deliveryPoints(perfect, this.streak) + (special ? POINTS.specialBonus : 0);
     this.score += points;
-    return { type: "delivered", points, perfect, multiplier: streakMultiplier(this.streak) };
+    return { type: "delivered", points, perfect, special, multiplier: streakMultiplier(this.streak) };
   }
 
   miss(): void {
     this.streak = 0;
+  }
+
+  collect(kind: CollectibleKind): CollectResult {
+    switch (kind) {
+      case "star":
+        this.score += POINTS.star;
+        return { type: "star", points: POINTS.star };
+      case "cookie": {
+        const healed = this.alive && this.hearts < this.config.hearts;
+        if (healed) this.hearts += 1;
+        return { type: "cookie", healed };
+      }
+      case "giftbox":
+        this.giftsLeft += 1;
+        return { type: "giftbox" };
+      case "bell":
+        this.bell = true;
+        return { type: "bell" };
+    }
   }
 
   isInvulnerable(nowMs: number): boolean {
@@ -128,13 +159,14 @@ export class Run {
       outOfHearts: !this.alive,
       delivered,
       minDelivered: this.config.minDelivered,
-      normalChimneys: this.config.normalChimneys,
+      targetChimneys: this.config.targetChimneys,
       heartsLost: this.heartsLost,
       leftoverBonus,
       score: this.score,
+      bell: this.bell,
       stars: computeStars({
         completed,
-        allDelivered: delivered >= this.config.normalChimneys,
+        allDelivered: delivered >= this.config.targetChimneys,
         noDamage: this.heartsLost === 0,
       }),
     };

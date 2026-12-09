@@ -1,11 +1,5 @@
-import * as Phaser from "phaser";
-import { shrink, type Rect } from "../../core/geometry";
+import type * as Phaser from "phaser";
 import { colors, Depth } from "../style";
-
-const BOUNDS = { left: -50, top: -44, width: 231, height: 69 };
-const HITBOX_FACTOR = 0.7;
-
-export const GIFT_DROP_OFFSET_Y = 14;
 
 export class Sleigh {
   readonly view: Phaser.GameObjects.Container;
@@ -54,13 +48,6 @@ export class Sleigh {
 
   setBlinking(blinking: boolean, timeMs: number): void {
     this.view.setAlpha(blinking && Math.floor(timeMs / 100) % 2 === 0 ? 0.3 : 1);
-  }
-
-  static hitbox(x: number, y: number): Rect {
-    return shrink(
-      { x: x + BOUNDS.left, y: y + BOUNDS.top, width: BOUNDS.width, height: BOUNDS.height },
-      HITBOX_FACTOR,
-    );
   }
 }
 

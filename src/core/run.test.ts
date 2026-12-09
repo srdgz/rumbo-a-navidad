@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { INVULNERABLE_MS, Run } from "./run";
 
 function newRun() {
-  return new Run({ hearts: 3, sack: 8, minDelivered: 3, normalChimneys: 6 });
+  return new Run({ hearts: 3, sack: 8, minDelivered: 3, targetChimneys: 6 });
 }
 
 describe("run", () => {
   it("spends one gift per throw and stops when the sack is empty", () => {
-    const run = new Run({ hearts: 3, sack: 2, minDelivered: 1, normalChimneys: 1 });
+    const run = new Run({ hearts: 3, sack: 2, minDelivered: 1, targetChimneys: 1 });
     expect(run.throwGift()).toBe(true);
     expect(run.throwGift()).toBe(true);
     expect(run.throwGift()).toBe(false);
@@ -75,5 +75,34 @@ describe("run", () => {
     const first = run.finish();
     run.deliver(1, "normal", false);
     expect(run.finish()).toBe(first);
+  });
+});
+
+describe("collectibles and special chimney", () => {
+  it("adds points for stars and a gift for gift boxes", () => {
+    const run = newRun();
+    expect(run.collect("star")).toEqual({ type: "star", points: 10 });
+    expect(run.collect("giftbox")).toEqual({ type: "giftbox" });
+    expect(run.snapshot()).toMatchObject({ score: 10, giftsLeft: 9 });
+  });
+
+  it("heals with a cookie only when a heart is missing", () => {
+    const run = newRun();
+    expect(run.collect("cookie")).toEqual({ type: "cookie", healed: false });
+    run.hit(0);
+    expect(run.collect("cookie")).toEqual({ type: "cookie", healed: true });
+    expect(run.snapshot().hearts).toBe(3);
+  });
+
+  it("remembers the golden bell in the result", () => {
+    const run = newRun();
+    run.collect("bell");
+    expect(run.snapshot().bell).toBe(true);
+    expect(run.finish().bell).toBe(true);
+  });
+
+  it("gives a big bonus for the special chimney", () => {
+    const run = newRun();
+    expect(run.deliver(1, "special", false)).toMatchObject({ type: "delivered", special: true, points: 600 });
   });
 });

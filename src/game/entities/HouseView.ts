@@ -60,7 +60,7 @@ export class HouseView {
     }
 
     if (chimney.kind === "lit") this.addSmoke();
-    else this.addMarker();
+    else this.addMarker(chimney.kind === "special");
   }
 
   get right(): number {
@@ -92,10 +92,37 @@ export class HouseView {
     this.marker = null;
   }
 
-  private addMarker(): void {
+  private addMarker(special: boolean): void {
     const { chimney } = this.house;
+    if (special) {
+      const halo = this.scene.add
+        .circle(chimney.centerX, chimney.topY - 60, 52, colors.gold, 0.22)
+        .setDepth(Depth.markers);
+      this.parts.push(halo);
+      this.scene.tweens.add({
+        targets: halo,
+        scale: 1.35,
+        alpha: 0.08,
+        duration: 800,
+        yoyo: true,
+        repeat: -1,
+      });
+      const trim = this.scene.add.graphics().setDepth(Depth.houses);
+      trim
+        .fillStyle(colors.gold)
+        .fillRoundedRect(chimney.left - 6, chimney.topY - 7, CHIMNEY_WIDTH + 12, 8, 4);
+      this.parts.push(trim);
+    }
     const marker = this.scene.add
-      .star(chimney.centerX, chimney.topY - 36, 5, 7, 16, colors.gold)
+      .star(
+        chimney.centerX,
+        chimney.topY - (special ? 60 : 36),
+        5,
+        special ? 16 : 7,
+        special ? 38 : 16,
+        colors.gold,
+      )
+      .setStrokeStyle(special ? 3 : 0, 0xfff2a8)
       .setDepth(Depth.markers);
     this.scene.tweens.add({
       targets: marker,

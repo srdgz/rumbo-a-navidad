@@ -1,4 +1,5 @@
 import type * as Phaser from "phaser";
+import type { Theme } from "../core/levels/types";
 
 export const colors = {
   skyTop: 0x0b1d3a,
@@ -34,12 +35,123 @@ export const Depth = {
   houses: 0,
   markers: 2,
   ground: 5,
+  wind: 8,
   clouds: 10,
+  collectibles: 12,
+  fog: 15,
   gifts: 20,
   trajectory: 25,
   sleigh: 30,
   popups: 40,
+  warnings: 45,
+  debug: 50,
 } as const;
+
+export type FarShape = "hills" | "mountains" | "sea" | "firs";
+export type NearShape = "town" | "firs" | "towers" | "boats" | "farms";
+
+export interface ThemeStyle {
+  readonly skyTop: number;
+  readonly skyBottom: number;
+  readonly far: number;
+  readonly near: number;
+  readonly farShape: FarShape;
+  readonly nearShape: NearShape;
+  readonly stars: boolean;
+  readonly moon: boolean;
+  readonly snowfall: boolean;
+}
+
+export const themes: Record<Theme, ThemeStyle> = {
+  pueblo: {
+    skyTop: 0x0b1d3a,
+    skyBottom: 0x1f3b73,
+    far: 0x16305e,
+    near: 0x1b2f55,
+    farShape: "hills",
+    nearShape: "town",
+    stars: true,
+    moon: true,
+    snowfall: false,
+  },
+  bosque: {
+    skyTop: 0x0a1f2e,
+    skyBottom: 0x1d4a5e,
+    far: 0x123b3a,
+    near: 0x0f2f2a,
+    farShape: "hills",
+    nearShape: "firs",
+    stars: true,
+    moon: true,
+    snowfall: false,
+  },
+  ciudad: {
+    skyTop: 0x150f33,
+    skyBottom: 0x3b2a6b,
+    far: 0x241d4d,
+    near: 0x1c1740,
+    farShape: "hills",
+    nearShape: "towers",
+    stars: true,
+    moon: true,
+    snowfall: false,
+  },
+  barrio: {
+    skyTop: 0x1a1230,
+    skyBottom: 0x4f2f55,
+    far: 0x2c2045,
+    near: 0x251a3b,
+    farShape: "hills",
+    nearShape: "town",
+    stars: true,
+    moon: true,
+    snowfall: true,
+  },
+  puerto: {
+    skyTop: 0x081d33,
+    skyBottom: 0x1b5677,
+    far: 0x0f3b5a,
+    near: 0x12304a,
+    farShape: "sea",
+    nearShape: "boats",
+    stars: true,
+    moon: true,
+    snowfall: false,
+  },
+  montana: {
+    skyTop: 0x0e1934,
+    skyBottom: 0x2c4a7c,
+    far: 0x223a66,
+    near: 0x1a2c50,
+    farShape: "mountains",
+    nearShape: "firs",
+    stars: true,
+    moon: true,
+    snowfall: true,
+  },
+  tormenta: {
+    skyTop: 0x262d3d,
+    skyBottom: 0x55606f,
+    far: 0x3a4454,
+    near: 0x323b4a,
+    farShape: "hills",
+    nearShape: "farms",
+    stars: false,
+    moon: false,
+    snowfall: true,
+  },
+  casa: {
+    skyTop: 0x0b1d3a,
+    skyBottom: 0x33306b,
+    far: 0x1d2d5c,
+    near: 0x1f2a52,
+    farShape: "mountains",
+    nearShape: "town",
+    stars: true,
+    moon: true,
+    snowfall: true,
+  },
+};
 
 export function textStyle(size: number, color = "#f4f7fb"): Phaser.Types.GameObjects.Text.TextStyle {
   return {

@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import { DIFFICULTIES, sackSize, scrollSpeed, showsTrajectory, type Difficulty } from "../../core/difficulty";
-import { intersects } from "../../core/geometry";
+import { intersects, type Rect } from "../../core/geometry";
 import {
   launchGift,
   predictGift,
@@ -8,25 +8,49 @@ import {
   stepGift,
   type GiftOutcome,
   type GiftState,
+  type GiftWorld,
 } from "../../core/gift";
 import { buildHouse, type House } from "../../core/house";
-import { clouds, houses, normalChimneys, type LevelDefinition } from "../../core/levels/types";
-import { Run, type RunResult } from "../../core/run";
+import {
+  elementsOf,
+  isCollectible,
+  targetChimneys,
+  type CollectibleElement,
+  type FogElement,
+  type LevelDefinition,
+  type LevelElement,
+  type WindElement,
+} from "../../core/levels/types";
+import { CLOUD_SIZE, firstThrowFor, fogAt, solidBoxes, STORM_SIZE, windAt } from "../../core/obstacles";
+import { Run, type CollectResult, type RunResult } from "../../core/run";
+import { GIFT_DROP_OFFSET_Y, sleighBounds, sleighHitbox } from "../../core/sleigh";
 import { FIXED_STEP, GAME_WIDTH, SLEIGH_SCREEN_X } from "../../core/world";
-import { levelById } from "../../levels";
+import { levels, levelById, nextLevelId } from "../../levels";
 import { isTouchDevice } from "../../platform/device";
 import { publish } from "../../platform/testHooks";
+import { isDevMode, levelFromUrl } from "../../platform/url";
 import { texts } from "../../texts";
+import { BalloonView } from "../entities/BalloonView";
+import { BirdView } from "../entities/BirdView";
 import { CloudView } from "../entities/CloudView";
+import { CollectibleView } from "../entities/CollectibleView";
+import type { ElementView } from "../entities/ElementView";
 import { GiftView } from "../entities/GiftView";
 import { HouseView } from "../entities/HouseView";
-import { GIFT_DROP_OFFSET_Y, Sleigh } from "../entities/Sleigh";
+import { PlaneView } from "../entities/PlaneView";
+import { Sleigh } from "../entities/Sleigh";
+import { SnowmanView } from "../entities/SnowmanView";
+import { TowerView } from "../entities/TowerView";
+import { WindView } from "../entities/WindView";
 import { LevelEvents, RegistryKeys } from "../events";
-import { colors, Depth, textStyle } from "../style";
+import { colors, Depth, textStyle, themes } from "../style";
 import { Backdrop } from "../systems/Backdrop";
+import { DevTools } from "../systems/DevTools";
+import { FogLayer } from "../systems/FogLayer";
 import { popText } from "../systems/popups";
 import { SleighControl, type InputKind } from "../systems/SleighControl";
 import { Trajectory } from "../systems/Trajectory";
+import type { ResultsSceneData } from "./ResultsScene";
 
 export interface LevelSceneData {
   readonly levelId?: number;
@@ -34,9 +58,15 @@ export interface LevelSceneData {
 
 type Phase = "takeoff" | "flying" | "finishing" | "crashed" | "done";
 
-type Spawnable =
-  | { readonly kind: "house"; readonly house: House }
-  | { readonly kind: "cloud"; readonly x: number; readonly y: number };
+interface Spawnable {
+  readonly at: number;
+  readonly create: () => void;
+}
+
+interface LiveElement {
+  readonly view: ElementView;
+  readonly born: number;
+}
 
 interface LiveGift {
   state: GiftState;
@@ -52,21 +82,28 @@ const CRASH_DELAY_SECONDS = 1.4;
 const FOLLOW_RATE = 12;
 const SPAWN_AHEAD = GAME_WIDTH + 300;
 const DESPAWN_BEHIND = 200;
+const FOG_PROBE = GAME_WIDTH * 0.6;
 
 export class LevelScene extends Phaser.Scene {
   private level!: LevelDefinition;
   private difficulty: Difficulty = "normal";
   private run!: Run;
   private houses: House[] = [];
+  private solids: Rect[] = [];
+  private winds: WindElement[] = [];
+  private fogs: FogElement[] = [];
   private spawnables: Spawnable[] = [];
   private nextSpawn = 0;
   private houseViews = new Map<number, HouseView>();
-  private cloudViews: CloudView[] = [];
+  private live: LiveElement[] = [];
+  private collectibles: CollectibleView[] = [];
   private gifts: LiveGift[] = [];
   private backdrop!: Backdrop;
+  private fog!: FogLayer;
   private sleigh!: Sleigh;
   private control!: SleighControl;
   private trajectory!: Trajectory;
+  private dev: DevTools | null = null;
   private showTrajectory = true;
   private phase: Phase = "takeoff";
   private phaseTime = 0;
@@ -85,16 +122,18 @@ export class LevelScene extends Phaser.Scene {
   }
 
   init(data: LevelSceneData): void {
-    this.level = levelById(data.levelId ?? 1);
-    this.houses = houses(this.level).map((element, index) => buildHouse(index, element));
-    this.spawnables = [
-      ...this.houses.map((house) => ({ kind: "house", house }) as const),
-      ...clouds(this.level).map((cloud) => ({ kind: "cloud", x: cloud.x, y: cloud.y }) as const),
-    ].sort((a, b) => spawnX(a) - spawnX(b));
+    this.level = levelById(pickLevel(data.levelId));
+    this.houses = elementsOf(this.level, "house").map((element, index) => buildHouse(index, element));
+    this.solids = solidBoxes(this.level);
+    this.winds = elementsOf(this.level, "wind");
+    this.fogs = elementsOf(this.level, "fog");
+    this.spawnables = this.buildSpawnables();
     this.nextSpawn = 0;
     this.houseViews = new Map();
-    this.cloudViews = [];
+    this.live = [];
+    this.collectibles = [];
     this.gifts = [];
+    this.dev = null;
     this.phase = "takeoff";
     this.phaseTime = 0;
     this.simMs = 0;
@@ -109,17 +148,20 @@ export class LevelScene extends Phaser.Scene {
 
   create(): void {
     const settings = DIFFICULTIES[this.difficulty];
+    const targets = targetChimneys(this.level);
     this.run = new Run({
       hearts: settings.hearts,
-      sack: sackSize(this.difficulty, normalChimneys(this.level)),
+      sack: sackSize(this.difficulty, targets),
       minDelivered: this.level.minDelivered,
-      normalChimneys: normalChimneys(this.level),
+      targetChimneys: targets,
     });
     this.fullSpeed = scrollSpeed(this.difficulty, this.level.speed);
     this.showTrajectory = showsTrajectory(this.difficulty, this.level.trajectoryHint);
 
     this.cameras.main.setScroll(0, 0);
-    this.backdrop = new Backdrop(this);
+    this.cameras.main.setBackgroundColor(themes[this.level.theme].skyTop);
+    this.backdrop = new Backdrop(this, this.level.theme);
+    this.fog = new FogLayer(this);
     this.drawLaunchRoof();
     this.drawFinish();
     this.sleigh = new Sleigh(this, SLEIGH_SCREEN_X, TAKEOFF_Y);
@@ -144,10 +186,21 @@ export class LevelScene extends Phaser.Scene {
       this.events.off(LevelEvents.throw, onThrow);
     });
 
+    if (isDevMode()) {
+      this.dev = new DevTools(this, {
+        startLevel: (id) => {
+          if (levels.some((level) => level.id === id)) this.scene.restart({ levelId: id });
+        },
+        skipToEnd: () => {
+          this.skipToEnd();
+        },
+      });
+    }
+
     this.spawnAhead();
     this.publishState();
     this.scene.launch("hud");
-    publish({ scene: "level", level: this.level.id });
+    publish({ scene: "level", level: this.level.id, bell: false });
   }
 
   override update(_time: number, deltaMs: number): void {
@@ -180,7 +233,7 @@ export class LevelScene extends Phaser.Scene {
       }
       case "flying":
         this.speed = this.fullSpeed;
-        this.control.update(dt);
+        this.control.update(dt, windAt(this.winds, this.sleighX()).push);
         this.sleighY += (this.control.targetY - this.sleighY) * (1 - Math.exp(-FOLLOW_RATE * dt));
         break;
       case "finishing":
@@ -195,30 +248,44 @@ export class LevelScene extends Phaser.Scene {
 
     this.distance += this.speed * dt;
     this.stepGifts(dt);
+    this.spawnAhead();
+    const now = this.simMs / 1000;
+    for (const { view, born } of this.live) view.update({ seconds: now - born, distance: this.distance });
 
     if (this.phase === "flying") {
       this.checkCollisions();
+      this.checkCollectibles();
       if (this.sleighX() >= this.level.length) this.finish();
     }
 
-    this.spawnAhead();
     this.despawnBehind();
   }
 
   private render(dt: number): void {
     this.cameras.main.setScroll(this.distance, 0);
     this.backdrop.update(this.distance);
+    this.fog.update(fogAt(this.fogs, this.distance + FOG_PROBE));
     const bob = this.phase === "flying" ? Math.sin(this.simMs / 260) * 3 : 0;
     this.sleigh.setPosition(this.sleighX(), this.sleighY + bob);
     this.sleigh.setBlinking(this.run.isInvulnerable(this.simMs), this.simMs);
     for (const gift of this.gifts) gift.view.update(gift.state.x, gift.state.y, dt);
 
     if (this.showTrajectory && this.phase === "flying" && this.run.snapshot().giftsLeft > 0) {
-      this.trajectory.draw(predictGift(this.launchState(), this.nearbyHouses()));
+      this.trajectory.draw(predictGift(this.launchState(), this.giftWorld(), this.gustAt));
     } else {
       this.trajectory.hide();
     }
+
+    this.dev?.draw({
+      sleigh: sleighHitbox(this.sleighX(), this.sleighY),
+      hazards: this.live.flatMap(({ view }) => view.hazards()),
+      solids: this.solids,
+      collectibles: this.collectibles.map((view) => view.box),
+      houses: this.giftWorld().houses,
+    });
   }
+
+  private readonly gustAt = (x: number): number => windAt(this.winds, x).gust;
 
   private sleighX(): number {
     return this.distance + SLEIGH_SCREEN_X;
@@ -228,10 +295,13 @@ export class LevelScene extends Phaser.Scene {
     return launchGift(this.sleighX(), this.sleighY + GIFT_DROP_OFFSET_Y, this.speed);
   }
 
-  private nearbyHouses(): House[] {
+  private giftWorld(): GiftWorld {
     const from = this.distance - DESPAWN_BEHIND;
     const to = this.distance + SPAWN_AHEAD;
-    return this.houses.filter((house) => house.right >= from && house.left <= to);
+    return {
+      houses: this.houses.filter((house) => house.right >= from && house.left <= to),
+      solids: this.solids.filter((solid) => solid.x + solid.width >= from && solid.x <= to),
+    };
   }
 
   private tryThrow(): void {
@@ -248,10 +318,10 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private stepGifts(dt: number): void {
-    const nearby = this.nearbyHouses();
+    const world = this.giftWorld();
     this.gifts = this.gifts.filter((gift) => {
-      const next = stepGift(gift.state, dt);
-      const outcome = resolveGift(gift.state, next, nearby);
+      const next = stepGift(gift.state, dt, this.gustAt(gift.state.x));
+      const outcome = resolveGift(gift.state, next, world);
       if (outcome.type === "flying") {
         gift.state = next;
         return true;
@@ -284,6 +354,10 @@ export class LevelScene extends Phaser.Scene {
           ? `${texts.popups.perfect} +${delivery.points}${multiplier}`
           : `+${delivery.points}${multiplier}`;
         popText(this, x, y, label, "#ffd166", delivery.perfect ? 34 : 30);
+        if (delivery.special) {
+          popText(this, x, y - 70, texts.popups.special, "#ffd166", 40);
+          this.cameras.main.flash(400, 255, 209, 102);
+        }
         break;
       }
       case "repeat":
@@ -298,14 +372,46 @@ export class LevelScene extends Phaser.Scene {
 
   private checkCollisions(): void {
     if (this.run.isInvulnerable(this.simMs)) return;
-    const box = Sleigh.hitbox(this.sleighX(), this.sleighY);
-    const cloud = this.cloudViews.find((candidate) => intersects(box, candidate.hitbox()));
-    if (!cloud || !this.run.hit(this.simMs)) return;
+    const box = sleighHitbox(this.sleighX(), this.sleighY);
+    const hit = this.live.find(({ view }) => view.hazards().some((rect) => intersects(box, rect)));
+    if (!hit || !this.run.hit(this.simMs)) return;
 
-    cloud.bump();
+    hit.view.hit();
     this.cameras.main.shake(180, 0.006);
     this.publishState();
     if (!this.run.alive) this.crash();
+  }
+
+  private checkCollectibles(): void {
+    const box = sleighBounds(this.sleighX(), this.sleighY);
+    this.collectibles = this.collectibles.filter((view) => {
+      if (!intersects(box, view.box)) return true;
+      view.collect();
+      this.announce(view.element, this.run.collect(view.kind));
+      return false;
+    });
+  }
+
+  private announce(element: CollectibleElement, result: CollectResult): void {
+    const { x } = element;
+    const y = element.y - 30;
+    switch (result.type) {
+      case "star":
+        popText(this, x, y, `+${result.points}`, "#ffd166", 22);
+        break;
+      case "cookie":
+        popText(this, x, y, result.healed ? texts.popups.cookie : texts.popups.cookieFull, "#ff8fa3", 26);
+        break;
+      case "giftbox":
+        popText(this, x, y, texts.popups.giftbox, "#9fe3ff", 26);
+        break;
+      case "bell":
+        popText(this, x, y, texts.popups.bell, "#ffd166", 36);
+        this.cameras.main.flash(250, 255, 209, 102);
+        publish({ bell: true });
+        break;
+    }
+    this.publishState();
   }
 
   private finish(): void {
@@ -328,17 +434,98 @@ export class LevelScene extends Phaser.Scene {
     if (!this.result) return;
     this.phase = "done";
     this.scene.pause();
-    this.scene.launch("results", { levelId: this.level.id, result: this.result });
+    const data: ResultsSceneData = {
+      levelId: this.level.id,
+      nextLevelId: nextLevelId(this.level.id),
+      result: this.result,
+    };
+    this.scene.launch("results", data);
+  }
+
+  private skipToEnd(): void {
+    if (this.phase !== "flying") return;
+    this.distance = Math.max(this.distance, this.level.length - GAME_WIDTH);
+    for (
+      let next = this.spawnables[this.nextSpawn];
+      next && next.at < this.distance - DESPAWN_BEHIND;
+      next = this.spawnables[this.nextSpawn]
+    ) {
+      this.nextSpawn += 1;
+    }
+    this.despawnBehind();
+  }
+
+  private buildSpawnables(): Spawnable[] {
+    let houseIndex = 0;
+    const spawnables: Spawnable[] = [];
+    for (const element of this.level.elements) {
+      if (element.kind === "fog") continue;
+      if (element.kind === "house") {
+        const house = this.houses[houseIndex];
+        houseIndex += 1;
+        if (!house) continue;
+        spawnables.push({
+          at: house.left,
+          create: () => {
+            this.houseViews.set(house.id, new HouseView(this, house));
+          },
+        });
+        continue;
+      }
+      spawnables.push({
+        at: spawnAt(element),
+        create: () => {
+          this.spawnElement(element);
+        },
+      });
+    }
+    return spawnables.sort((a, b) => a.at - b.at);
+  }
+
+  private spawnElement(element: Exclude<LevelElement, { kind: "house" | "fog" }>): void {
+    if (isCollectible(element)) {
+      this.collectibles.push(new CollectibleView(this, element));
+      return;
+    }
+    const born = this.simMs / 1000;
+    const add = (view: ElementView) => {
+      this.live.push({ view, born });
+    };
+    switch (element.kind) {
+      case "cloud":
+      case "storm":
+        add(new CloudView(this, element));
+        break;
+      case "bird":
+        add(new BirdView(this, element));
+        break;
+      case "tower":
+        add(new TowerView(this, element));
+        break;
+      case "balloon":
+        add(new BalloonView(this, element));
+        break;
+      case "snowman": {
+        const arrival = (element.x - this.sleighX()) / Math.max(1, this.fullSpeed);
+        add(new SnowmanView(this, element, firstThrowFor(element, arrival)));
+        break;
+      }
+      case "plane":
+        add(new PlaneView(this, element));
+        break;
+      case "wind":
+        add(new WindView(this, element));
+        break;
+    }
   }
 
   private spawnAhead(): void {
     for (
       let next = this.spawnables[this.nextSpawn];
-      next && spawnX(next) <= this.distance + SPAWN_AHEAD;
+      next && next.at <= this.distance + SPAWN_AHEAD;
       next = this.spawnables[this.nextSpawn]
     ) {
-      if (next.kind === "house") this.houseViews.set(next.house.id, new HouseView(this, next.house));
-      else this.cloudViews.push(new CloudView(this, next.x, next.y));
+      next.create();
       this.nextSpawn += 1;
     }
   }
@@ -351,9 +538,14 @@ export class LevelScene extends Phaser.Scene {
         this.houseViews.delete(id);
       }
     }
-    this.cloudViews = this.cloudViews.filter((cloud) => {
-      if (cloud.right >= limit) return true;
-      cloud.destroy();
+    this.live = this.live.filter(({ view }) => {
+      if (view.right >= limit) return true;
+      view.destroy();
+      return false;
+    });
+    this.collectibles = this.collectibles.filter((view) => {
+      if (view.right >= limit) return true;
+      view.destroy();
       return false;
     });
   }
@@ -392,6 +584,26 @@ export class LevelScene extends Phaser.Scene {
   }
 }
 
-function spawnX(spawnable: Spawnable): number {
-  return spawnable.kind === "house" ? spawnable.house.left : spawnable.x - 90;
+function pickLevel(requested: number | undefined): number {
+  const id = requested ?? levelFromUrl() ?? 1;
+  return levels.some((level) => level.id === id) ? id : 1;
+}
+
+function spawnAt(element: Exclude<LevelElement, { kind: "house" | "fog" }>): number {
+  switch (element.kind) {
+    case "cloud":
+      return element.x - CLOUD_SIZE.width / 2;
+    case "storm":
+      return element.x - STORM_SIZE.width / 2;
+    case "plane":
+      return element.x + (SPAWN_AHEAD - GAME_WIDTH);
+    case "balloon":
+    case "snowman":
+      return element.x - 50;
+    case "tower":
+    case "wind":
+      return element.x;
+    default:
+      return element.x - 30;
+  }
 }

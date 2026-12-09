@@ -55,8 +55,10 @@ export class SleighControl {
     scene.input.on("pointerupoutside", release);
   }
 
-  update(dt: number): void {
+  update(dt: number, drift = 0): void {
     if (!this.enabled) return;
+    this.targetY += drift * dt;
+    if (this.dragPointerId !== null) this.dragStartTargetY += drift * dt;
     const [up = [], down = []] = this.keys;
     if (up.some((key) => key.isDown)) this.targetY -= KEYBOARD_SPEED * dt;
     if (down.some((key) => key.isDown)) this.targetY += KEYBOARD_SPEED * dt;

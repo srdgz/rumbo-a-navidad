@@ -1,0 +1,63 @@
+import {
+  balloon,
+  bell,
+  bird,
+  cloud,
+  cookie,
+  defineLevel,
+  gapCenter,
+  giftbox,
+  houseRow,
+  starArc,
+  tower,
+} from "./build";
+
+const harbor = houseRow(1500, 1500, [
+  [210, 590, 150],
+  [200, 585, 55, "lit"],
+  [220, 580, 160],
+  [190, 600, 50],
+  [230, 575, 170],
+  [200, 590, 60, "lit"],
+  [220, 585, 150],
+  [210, 595, 160],
+  [200, 580, 50],
+  [220, 590, 165, "lit"],
+  [210, 600, 60],
+  [230, 585, 170],
+  [200, 590, 55],
+]);
+
+const lighthouseX = gapCenter(harbor, 6);
+
+export const level5 = defineLevel({
+  id: 5,
+  name: "El puerto",
+  theme: "puerto",
+  speed: 1.15,
+  minDelivered: 7,
+  trajectoryHint: false,
+  length: 22770,
+  elements: [
+    harbor,
+    balloon(gapCenter(harbor, 0) + 200, 560),
+    bird(gapCenter(harbor, 1) + 250, 240, "wave", 2),
+    balloon(gapCenter(harbor, 2) + 200, 620),
+    cloud(gapCenter(harbor, 3), 180),
+    balloon(gapCenter(harbor, 4) + 200, 520),
+    bird(gapCenter(harbor, 5) + 250, 330, "line", 2),
+    tower(lighthouseX, 70, 210, "lighthouse"),
+    balloon(gapCenter(harbor, 7) + 200, 600),
+    cloud(gapCenter(harbor, 8), 330),
+    balloon(gapCenter(harbor, 9) + 200, 580),
+    bird(gapCenter(harbor, 10) + 250, 200, "wave", 3),
+    balloon(gapCenter(harbor, 11) + 200, 540),
+    starArc(gapCenter(harbor, 1) - 70, 330),
+    starArc(gapCenter(harbor, 3) - 70, 300),
+    starArc(lighthouseX - 70, 160),
+    starArc(gapCenter(harbor, 10) - 70, 360),
+    cookie(gapCenter(harbor, 7) - 300, 300),
+    giftbox(gapCenter(harbor, 4) - 300, 240),
+    bell(lighthouseX + 260, 200),
+  ],
+});
