@@ -45,9 +45,19 @@ Cada escenario cambia el tono del cielo y del fondo, pero mantiene esta paleta.
 
 Si el resultado en SVG no convence, el plan B son packs gratuitos con licencia CC0 (por ejemplo, los de Kenney), adaptados a la paleta.
 
+Cómo está hecho (Fase 4):
+
+- Cada dibujo es una función de `src/game/art/` que devuelve un SVG: personajes, regalos y cosas que recoger, obstáculos, fondos y efectos. Los que se animan (renos, Santa, pájaros, envoltorios y globos) son una tira de fotogramas.
+- La escena **Boot** convierte todos los SVG en texturas al arrancar, con una barra de carga.
+- Las casas se dibujan a la medida de cada una: el nivel genera sus SVG antes de empezar. Las casas con la misma forma y colores comparten textura.
+- Santa tiene tres caras: normal, saludando (al acertar) y de susto (al chocar).
+- Los efectos son partículas de Phaser: nieve delante y detrás del trineo, destellos al recoger y al acertar, humo en las chimeneas encendidas, nube de nieve al chocar o al fallar y confeti en los resultados y en el final.
+
 ## La casa del nivel 8
 
 Ilustración inventada a partir de cómo es vuestra casa (tejado, color, ventanas y algo que la haga reconocible), sin fotos ni direcciones (D-12).
+
+Es un **adosado de ladrillo visto con tejado de tejas rojas**, entre dos casas vecinas más oscuras. Tiene puerta verde con corona, farolillo encima de la puerta, felpudo rojo y una guirnalda de luces de colores bajo el tejado. La chimenea especial lleva un borde dorado y una estrella grande.
 
 ## Sonido
 
@@ -63,12 +73,29 @@ Ilustración inventada a partir de cómo es vuestra casa (tejado, color, ventana
 | Recoger            | Tintineo                                            |
 | Corazón perdido    | Nota descendente suave                              |
 | Nivel completado   | Fanfarria corta                                     |
+| No completado      | Tres notas suaves que bajan                         |
+| Estrellas          | Una campanita por estrella, cada vez más aguda      |
+| Campana dorada     | Arpegio de campanas                                 |
+| Botones            | Clic corto                                          |
 
 ## Música
 
 - Villancicos tradicionales de dominio público (por ejemplo, «Jingle Bells» o «Noche de paz») en **arreglos o grabaciones con licencia libre** (CC0 o CC BY). La melodía es libre, pero cada grabación tiene su propia licencia.
 - Una pista tranquila para menús y mapa, y otra más animada para jugar.
 - Si no se encuentran grabaciones libres que encajen, se generan con un sintetizador en el navegador a partir de la partitura.
+
+**Decidido (D-22):** la música y los efectos se sintetizan en el navegador con Web Audio, sin archivos de sonido.
+
+| Dónde                                 | Qué suena                                                                            |
+| ------------------------------------- | ------------------------------------------------------------------------------------ |
+| Portada, nombre, mapa, ajustes, final | «Noche de paz» con timbre de caja de música y acordes suaves                         |
+| Niveles                               | Estribillo de «Jingle Bells» con bajo saltarín y cascabeles (en el canal de efectos) |
+| Pausa                                 | La música baja de volumen y los cascabeles se paran                                  |
+
+- Las partituras están en `src/game/audio/songs.ts` y los instrumentos en `AudioEngine.ts`.
+- El sonido empieza con el primer toque o la primera tecla, porque los navegadores no dejan sonar nada antes.
+- Al pasar a segundo plano el sonido se suspende, y vuelve al regresar.
+- El «¡Jo, jo, jo!» es una voz grave sintetizada: cada sílaba empieza con un soplo de ruido (la «j») y sigue con la vocal «o», hecha con las resonancias de una voz real (unos 450, 850 y 2400 Hz). El tono baja de una sílaba a la siguiente, como una risa.
 
 ## Licencias
 

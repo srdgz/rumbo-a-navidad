@@ -28,3 +28,20 @@ Después de las fases 1, 2 y 4, la jugadora prueba el juego y se apunta aquí lo
 | 6     |       |             | Normal     |          |           |         |       |
 | 7     |       |             | Normal     |          |           |         |       |
 | 8     |       |             | Normal     |          |           |         |       |
+
+## Fase 4 · Versión con arte y sonido
+
+| Nivel | Fecha | Dispositivo | Dificultad | Intentos | Estrellas | Campana | ¿Le gusta cómo se ve y suena? | Notas |
+| ----- | ----- | ----------- | ---------- | -------- | --------- | ------- | ----------------------------- | ----- |
+| 1     |       |             | Normal     |          |           |         |                               |       |
+| 2     |       |             | Normal     |          |           |         |                               |       |
+| 3     |       |             | Normal     |          |           |         |                               |       |
+| 4     |       |             | Normal     |          |           |         |                               |       |
+| 5     |       |             | Normal     |          |           |         |                               |       |
+| 6     |       |             | Normal     |          |           |         |                               |       |
+| 7     |       |             | Normal     |          |           |         |                               |       |
+| 8     |       |             | Normal     |          |           |         |                               |       |
+
+¿Reconoce su casa en el nivel 8?
+
+¿Va fluido en la tablet (sin tirones)?
