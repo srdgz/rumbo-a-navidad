@@ -93,3 +93,12 @@ body {
     transform: rotate(-90deg);
   }
 }
+
+input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+input::placeholder {
+  color: #8a96ab;
+}

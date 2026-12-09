@@ -22,6 +22,7 @@ import {
   type WindElement,
 } from "../../core/levels/types";
 import { CLOUD_SIZE, firstThrowFor, fogAt, solidBoxes, STORM_SIZE, windAt } from "../../core/obstacles";
+import { isCompleted, recordResult } from "../../core/progress";
 import { Run, type CollectResult, type RunResult } from "../../core/run";
 import { GIFT_DROP_OFFSET_Y, sleighBounds, sleighHitbox } from "../../core/sleigh";
 import { FIXED_STEP, GAME_WIDTH, SLEIGH_SCREEN_X } from "../../core/world";
@@ -42,7 +43,8 @@ import { Sleigh } from "../entities/Sleigh";
 import { SnowmanView } from "../entities/SnowmanView";
 import { TowerView } from "../entities/TowerView";
 import { WindView } from "../entities/WindView";
-import { LevelEvents, RegistryKeys } from "../events";
+import { LevelEvents, RegistryKeys, type Hint, type LevelInfo } from "../events";
+import { getSave, updateSave } from "../save";
 import { colors, Depth, textStyle, themes } from "../style";
 import { Backdrop } from "../systems/Backdrop";
 import { DevTools } from "../systems/DevTools";
@@ -50,6 +52,7 @@ import { FogLayer } from "../systems/FogLayer";
 import { popText } from "../systems/popups";
 import { SleighControl, type InputKind } from "../systems/SleighControl";
 import { Trajectory } from "../systems/Trajectory";
+import type { PauseSceneData } from "./PauseScene";
 import type { ResultsSceneData } from "./ResultsScene";
 
 export interface LevelSceneData {
@@ -83,6 +86,10 @@ const FOLLOW_RATE = 12;
 const SPAWN_AHEAD = GAME_WIDTH + 300;
 const DESPAWN_BEHIND = 200;
 const FOG_PROBE = GAME_WIDTH * 0.6;
+const SLOW_MOTION = 0.25;
+const SLOW_MOTION_MAX_MS = 900;
+const HINT_NOW_MS = 2200;
+const HINT_EARLY_MS = 4000;
 
 export class LevelScene extends Phaser.Scene {
   private level!: LevelDefinition;
@@ -116,6 +123,11 @@ export class LevelScene extends Phaser.Scene {
   private sleighY = TAKEOFF_Y;
   private result: RunResult | null = null;
   private lastPublished = "";
+  private tutorial = false;
+  private nowShown = false;
+  private earlyShown = false;
+  private slowUntilMs = 0;
+  private slowing = false;
 
   constructor() {
     super("level");
@@ -144,6 +156,13 @@ export class LevelScene extends Phaser.Scene {
     this.sleighY = TAKEOFF_Y;
     this.result = null;
     this.lastPublished = "";
+    const save = getSave();
+    this.difficulty = save.difficulty;
+    this.tutorial = this.level.id === 1 && !isCompleted(save, 1);
+    this.nowShown = false;
+    this.earlyShown = false;
+    this.slowing = false;
+    this.slowing = false;
   }
 
   create(): void {
@@ -173,17 +192,30 @@ export class LevelScene extends Phaser.Scene {
         this.tryThrow();
       },
       (kind: InputKind) => {
-        this.registry.set("inputKind", kind);
+        this.registry.set(RegistryKeys.inputKind, kind);
       },
     );
-    this.registry.set("inputKind", isTouchDevice() ? "touch" : "keyboard");
+    this.registry.set(RegistryKeys.inputKind, isTouchDevice() ? "touch" : "keyboard");
+    const info: LevelInfo = { id: this.level.id, name: this.level.name, tutorial: this.tutorial };
+    this.registry.set(RegistryKeys.level, info);
 
     const onThrow = () => {
       this.tryThrow();
     };
+    const onPause = () => {
+      this.openPause();
+    };
     this.events.on(LevelEvents.throw, onThrow);
+    this.events.on(LevelEvents.pause, onPause);
+    this.game.events.on(Phaser.Core.Events.BLUR, onPause);
+    this.game.events.on(Phaser.Core.Events.HIDDEN, onPause);
+    this.input.keyboard?.on("keydown-P", onPause);
+    this.input.keyboard?.on("keydown-ESC", onPause);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off(LevelEvents.throw, onThrow);
+      this.events.off(LevelEvents.pause, onPause);
+      this.game.events.off(Phaser.Core.Events.BLUR, onPause);
+      this.game.events.off(Phaser.Core.Events.HIDDEN, onPause);
     });
 
     if (isDevMode()) {
@@ -204,7 +236,8 @@ export class LevelScene extends Phaser.Scene {
   }
 
   override update(_time: number, deltaMs: number): void {
-    this.accumulator += Math.min(deltaMs, 100) / 1000;
+    const timeScale = this.slowing ? SLOW_MOTION : 1;
+    this.accumulator += (Math.min(deltaMs, 100) / 1000) * timeScale;
     while (this.accumulator >= FIXED_STEP) {
       this.step(FIXED_STEP);
       this.accumulator -= FIXED_STEP;
@@ -235,6 +268,7 @@ export class LevelScene extends Phaser.Scene {
         this.speed = this.fullSpeed;
         this.control.update(dt, windAt(this.winds, this.sleighX()).push);
         this.sleighY += (this.control.targetY - this.sleighY) * (1 - Math.exp(-FOLLOW_RATE * dt));
+        if (this.tutorial) this.guideFirstThrow();
         break;
       case "finishing":
         if (this.phaseTime >= FINISH_DELAY_SECONDS) this.showResults();
@@ -308,6 +342,7 @@ export class LevelScene extends Phaser.Scene {
     if (this.phase !== "flying") return;
     if (this.simMs - this.lastThrowMs < THROW_COOLDOWN_MS) return;
     this.lastThrowMs = this.simMs;
+    this.slowUntilMs = 0;
     if (!this.run.throwGift()) {
       popText(this, this.sleighX(), this.sleighY - 60, texts.popups.empty, "#f4f7fb", 24);
       return;
@@ -338,6 +373,10 @@ export class LevelScene extends Phaser.Scene {
       gift.view.splat();
       popText(this, outcome.x, outcome.y - 30, texts.popups.miss, "#f4f7fb", 22);
       this.publishState();
+      if (this.tutorial && !this.earlyShown) {
+        this.earlyShown = true;
+        this.showHint(texts.hints.early, HINT_EARLY_MS);
+      }
       return;
     }
 
@@ -434,12 +473,48 @@ export class LevelScene extends Phaser.Scene {
     if (!this.result) return;
     this.phase = "done";
     this.scene.pause();
+    const result = this.result;
+    const record = recordResult(getSave(), this.level.id, result);
+    updateSave(() => record.save);
     const data: ResultsSceneData = {
       levelId: this.level.id,
       nextLevelId: nextLevelId(this.level.id),
-      result: this.result,
+      result,
+      record,
     };
     this.scene.launch("results", data);
+  }
+
+  private openPause(): void {
+    if (this.phase !== "takeoff" && this.phase !== "flying") return;
+    if (!this.scene.isActive()) return;
+    this.scene.pause();
+    this.scene.pause("hud");
+    const data: PauseSceneData = { levelId: this.level.id };
+    this.scene.launch("pause", data);
+  }
+
+  private guideFirstThrow(): void {
+    if (this.nowShown) {
+      if (this.slowing && (this.simMs > this.slowUntilMs || !this.predictsDelivery())) this.slowing = false;
+      return;
+    }
+    const snapshot = this.run.snapshot();
+    if (snapshot.delivered > 0 || snapshot.giftsLeft === 0 || !this.predictsDelivery()) return;
+    this.nowShown = true;
+    this.slowing = true;
+    this.slowUntilMs = this.simMs + SLOW_MOTION_MAX_MS;
+    this.showHint(texts.hints.now, HINT_NOW_MS);
+  }
+
+  private predictsDelivery(): boolean {
+    const { outcome } = predictGift(this.launchState(), this.giftWorld(), this.gustAt);
+    return outcome.type === "delivered" && outcome.house.chimney.kind !== "lit";
+  }
+
+  private showHint(text: string, ms: number): void {
+    const hint: Hint = { text, ms };
+    this.events.emit(LevelEvents.hint, hint);
   }
 
   private skipToEnd(): void {

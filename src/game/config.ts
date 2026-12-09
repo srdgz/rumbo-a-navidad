@@ -1,8 +1,14 @@
 import * as Phaser from "phaser";
 import { GAME_HEIGHT, GAME_WIDTH } from "../core/world";
+import { EndingScene } from "./scenes/EndingScene";
 import { HudScene } from "./scenes/HudScene";
 import { LevelScene } from "./scenes/LevelScene";
+import { MapScene } from "./scenes/MapScene";
+import { NameScene } from "./scenes/NameScene";
+import { PauseScene } from "./scenes/PauseScene";
 import { ResultsScene } from "./scenes/ResultsScene";
+import { SettingsScene } from "./scenes/SettingsScene";
+import { TitleScene } from "./scenes/TitleScene";
 
 export function createGameConfig(parent: HTMLElement): Phaser.Types.Core.GameConfig {
   return {
@@ -16,9 +22,22 @@ export function createGameConfig(parent: HTMLElement): Phaser.Types.Core.GameCon
       width: GAME_WIDTH,
       height: GAME_HEIGHT,
     },
+    dom: {
+      createContainer: true,
+    },
     input: {
       activePointers: 3,
     },
-    scene: [LevelScene, HudScene, ResultsScene],
+    scene: [
+      TitleScene,
+      NameScene,
+      MapScene,
+      LevelScene,
+      HudScene,
+      PauseScene,
+      ResultsScene,
+      SettingsScene,
+      EndingScene,
+    ],
   };
 }
