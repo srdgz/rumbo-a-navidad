@@ -3,7 +3,9 @@ import { GAME_HEIGHT, GAME_WIDTH } from "../../core/world";
 import { publish } from "../../platform/testHooks";
 import { texts } from "../../texts";
 import { createAnimations, staticArt } from "../art";
+import titleFontUrl from "../art/fonts/TitanOne-Regular.ttf?url";
 import { queueArt } from "../art/load";
+import { TITLE_FONT } from "../ui/snowTitle";
 import { colors, textStyle } from "../style";
 
 export class BootScene extends Phaser.Scene {
@@ -26,6 +28,7 @@ export class BootScene extends Phaser.Scene {
     this.load.once(Phaser.Loader.Events.COMPLETE, () => {
       label.destroy();
     });
+    this.load.font(TITLE_FONT, titleFontUrl, "truetype");
     queueArt(this, staticArt());
   }
 

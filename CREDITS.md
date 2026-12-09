@@ -1,10 +1,11 @@
 # Créditos
 
-Recursos de terceros usados en el juego, con su autor y licencia. Solo se aceptan recursos CC0, CC BY o creados para el proyecto.
+Recursos de terceros usados en el juego, con su autor y licencia. Solo se aceptan recursos CC0, CC BY, licencias libres de fuentes (SIL OFL) o creados para el proyecto.
 
-| Recurso               | Autor              | Enlace                         | Licencia |
-| --------------------- | ------------------ | ------------------------------ | -------- |
-| Motor de juego Phaser | Phaser Studio Inc. | [phaser.io](https://phaser.io) | MIT      |
+| Recurso                   | Autor              | Enlace                                                      | Licencia                                  |
+| ------------------------- | ------------------ | ----------------------------------------------------------- | ----------------------------------------- |
+| Motor de juego Phaser     | Phaser Studio Inc. | [phaser.io](https://phaser.io)                              | MIT                                       |
+| Fuente Titan One (título) | Rodrigo Fuenzalida | [Google Fonts](https://fonts.google.com/specimen/Titan+One) | [SIL OFL 1.1](src/game/art/fonts/OFL.txt) |
 
 ## Música
 
