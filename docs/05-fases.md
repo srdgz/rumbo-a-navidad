@@ -34,7 +34,7 @@ Objetivo: **fases 0 a 4 listas el 20/12**, para tener margen antes de Nochebuena
 - Cosas que recoger: estrellas, galletas, regalos extra y campanas.
 - Los 8 niveles en datos, con formas simples y un color de cielo distinto por escenario.
 - Validación de niveles en Vitest.
-- Atajos de desarrollo (abrir niveles, saltar al final y ver cajas de choque).
+- Atajos de desarrollo (abrir niveles, saltar al final y ver cajas de choque), ver [02 · Niveles](02-niveles.md#atajos-de-desarrollo).
 - **Criterio de hecho:**
   - Los 8 niveles pasan la validación y se pueden completar en Normal.
   - **Partida de prueba** de los 8 niveles y ajuste de cifras según [02 · Niveles](02-niveles.md#partidas-de-prueba).

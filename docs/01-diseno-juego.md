@@ -64,7 +64,7 @@ Se presentan de uno en uno a lo largo de los niveles (ver [02 · Niveles](02-niv
 | Pájaros                     | Cruzan en línea recta o en ola, a veces en bandada                              |
 | Globo                       | Sube despacio desde abajo                                                       |
 | Edificio alto, antena, faro | Fijos, crecen desde el suelo. Obligan a subir                                   |
-| Muñeco de nieve             | En un tejado, lanza bolas de nieve en arco hacia arriba                         |
+| Muñeco de nieve             | En el suelo entre casas, lanza bolas de nieve en arco hacia arriba              |
 | Avión                       | Rápido y en línea recta. Un aviso «!» aparece en el borde derecho 1,5 s antes   |
 | Ráfaga de viento            | Zona marcada con remolinos: empuja el trineo y desvía los regalos               |
 | Niebla                      | Banco de niebla que tapa parte de la pantalla durante un tramo                  |

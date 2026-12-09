@@ -24,6 +24,8 @@ src/
 ├── core/          Reglas del juego en TypeScript puro, sin Phaser
 │   ├── gift.ts            Vuelo del regalo, acierto en chimenea, fallo y predicción
 │   ├── house.ts           Tejado y chimenea de cada casa
+│   ├── obstacles.ts       Movimiento y cajas de choque de obstáculos y cosas que recoger, viento y niebla
+│   ├── sleigh.ts          Caja de choque del trineo y punto desde el que suelta el regalo
 │   ├── geometry.ts        Rectángulos de choque
 │   ├── run.ts             Estado de una partida: corazones, saco, entregas, racha y resultado
 │   ├── scoring.ts         Puntos, rachas y bonificación final

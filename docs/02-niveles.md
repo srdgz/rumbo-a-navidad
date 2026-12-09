@@ -68,9 +68,35 @@ export const level1: LevelDefinition = {
 };
 ```
 
-- **Casa:** `x` es su borde izquierdo, `eaveY` la altura del alero y `chimneyOffset` la posición de la chimenea desde el borde izquierdo. El tejado mide 60 px y la boca de la chimenea queda 85 px por encima del alero.
-- **Nube:** `x` e `y` son su centro.
-- Las estrellas, galletas, regalos extra, campanas y el resto de obstáculos se añaden al formato en la Fase 2, igual que los textos de ayuda del nivel 1 en la Fase 3.
+Los niveles se escriben con las funciones de `src/levels/build.ts` (`house`, `houseRow`, `cloud`, `bird`, `tower`, `starArc`…), que además ordenan los elementos por `x`. Los obstáculos de un hueco entre casas se colocan con `gapCenter(casas, i)`, el centro del hueco que hay después de la casa `i`.
+
+| Elemento                            | Campos                                             | Notas                                                                                                          |
+| ----------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `house`                             | `x`, `width`, `eaveY`, `chimney`, `chimneyOffset`  | `x` es el borde izquierdo. Tejado de 60 px y boca de la chimenea 85 px por encima del alero                    |
+| `cloud`, `storm`                    | `x`, `y`                                           | Centro. La tormenta es más grande y tiene relámpagos                                                           |
+| `bird`                              | `x`, `y`, `pattern` (`line`/`wave`), `count` (1-3) | Vuelan hacia la izquierda a 110 px/s desde que aparecen                                                        |
+| `tower`                             | `x`, `width`, `top`, `style`                       | `building`, `antenna` o `lighthouse`. Va del suelo a `top` y los regalos chocan con ella                       |
+| `balloon`                           | `x`, `y`                                           | Sube a 45 px/s desde `y`                                                                                       |
+| `snowman`                           | `x`, `interval`, `power`                           | En el suelo. Lanza una bola cada `interval` segundos, sincronizada para que esté en el aire al pasar el trineo |
+| `plane`                             | `x`, `y`                                           | El aviso «!» sale cuando `x` entra por la derecha; 1,5 s después cruza a 420 px/s                              |
+| `wind`                              | `x`, `length`, `push`, `gust`                      | `push` empuja el trineo en vertical (px/s) y `gust` acelera los regalos en horizontal (px/s²)                  |
+| `fog`                               | `x`, `length`                                      | Tapa la parte derecha de la pantalla mientras dura                                                             |
+| `star`, `cookie`, `giftbox`, `bell` | `x`, `y`                                           | Centro. Se recogen tocándolas con el trineo                                                                    |
+
+- **Chimeneas:** `normal`, `lit` (encendida) o `special` (la de casa, solo al final del nivel 8, +500 puntos). Para las estrellas y para el total de «Regalos entregados» cuentan las normales y la especial.
+- Los textos de ayuda del nivel 1 se añaden en la Fase 3.
+
+### Atajos de desarrollo
+
+Con `npm run dev`, o con `?dev` en la dirección, se ven las teclas abajo a la izquierda:
+
+| Tecla | Qué hace                                                                                           |
+| ----- | -------------------------------------------------------------------------------------------------- |
+| 1-8   | Empieza ese nivel                                                                                  |
+| F     | Salta casi a la meta                                                                               |
+| H     | Muestra las cajas de choque (trineo, obstáculos, edificios, cosas que recoger y bocas de chimenea) |
+
+Con `?nivel=N` en la dirección se empieza directamente en el nivel N, también en la tablet. Hasta que llegue el mapa (Fase 3), al completar un nivel el botón «Siguiente» lleva al siguiente.
 
 ## Validación automática
 
