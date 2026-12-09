@@ -1,6 +1,8 @@
 import * as Phaser from "phaser";
 import { GAME_HEIGHT, GAME_WIDTH } from "../core/world";
-import { SkyTestScene } from "./scenes/SkyTestScene";
+import { HudScene } from "./scenes/HudScene";
+import { LevelScene } from "./scenes/LevelScene";
+import { ResultsScene } from "./scenes/ResultsScene";
 
 export function createGameConfig(parent: HTMLElement): Phaser.Types.Core.GameConfig {
   return {
@@ -17,6 +19,6 @@ export function createGameConfig(parent: HTMLElement): Phaser.Types.Core.GameCon
     input: {
       activePointers: 3,
     },
-    scene: [SkyTestScene],
+    scene: [LevelScene, HudScene, ResultsScene],
   };
 }
