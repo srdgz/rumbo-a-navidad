@@ -111,6 +111,19 @@ export const texts = {
     resetQuestion: "¿Borrar todas las estrellas, campanas y récords?",
     resetDone: "Progreso borrado",
   },
+  install: {
+    button: "Instalar juego",
+    apple: "Instalar en el iPad",
+    titleHint: "Instálalo en el iPad para no perder el progreso",
+    appleTitle: "Instala el juego en el iPad",
+    appleSteps: [
+      "Toca el botón Compartir de Safari, arriba a la derecha.",
+      "Elige «Añadir a pantalla de inicio» y luego «Añadir».",
+      "Abre el juego desde su icono: se verá a pantalla completa y tu progreso no se borrará.",
+    ],
+    done: "Entendido",
+    fullscreen: "Pantalla completa",
+  },
   ending: {
     title: "¡Feliz Navidad!",
     message: (name: string | null) =>

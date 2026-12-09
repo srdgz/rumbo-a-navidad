@@ -43,11 +43,13 @@ src/
 │   ├── scenes/            Boot, Title, Name, Map, Level, Hud, Pause, Results, Settings, Ending, Endless
 │   ├── entities/          Sleigh, Gift, House, Chimney y un archivo por obstáculo
 │   ├── systems/           Parallax, entrada unificada, partículas y herramientas de desarrollo
-│   └── ui/                Botones, paneles y tipografía comunes
+│   └── ui/                Botones, paneles, título nevado, pantalla completa y ayuda para instalar
 ├── platform/      Lo que toca el navegador
 │   ├── storage.ts         localStorage con versión y migraciones
-│   └── device.ts          Táctil o teclado, orientación y pantalla completa
+│   ├── device.ts          Táctil o teclado y orientación
+│   └── install.ts         Aviso de instalación de Chrome, iPad y app ya instalada
 ├── texts.ts       Todos los textos del juego
+public/icons/      Iconos de la app, dibujados por scripts/make-icons.ts
 └── main.ts        Configuración de Phaser y arranque
 ```
 
@@ -134,4 +136,5 @@ En modo desarrollo hay atajos de teclado: abrir todos los niveles, saltar al fin
 ## Publicación
 
 - Vercel con el preset de Vite, rama `main` a producción y vistas previas en cada PR.
-- Cabeceras de caché largas para los recursos con hash. El service worker se actualiza en segundo plano y la nueva versión se usa en la siguiente apertura, nunca a mitad de partida.
+- `vercel.json` pone caché de un año a `/assets` (llevan hash) y obliga a revalidar `index.html`, `sw.js` y el manifiesto.
+- El service worker (Workbox, modo `prompt`) guarda en caché todo el juego: código, fuente e iconos. Unos 1,6 MB. Una versión nueva se descarga en segundo plano y espera hasta que se cierra el juego: se usa en la siguiente apertura, nunca a mitad de partida.
