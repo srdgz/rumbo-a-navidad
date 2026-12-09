@@ -1,66 +1,30 @@
-import * as Phaser from "phaser";
+import type * as Phaser from "phaser";
 import { CHIMNEY_WIDTH, type House } from "../../core/house";
-import { GROUND_Y } from "../../core/world";
-import { colors, Depth, roofColors } from "../style";
+import type { HouseArt } from "../art/houses";
+import { ItemKeys } from "../art/items";
+import { sparkles } from "../systems/fx";
+import { colors, Depth } from "../style";
 
 export class HouseView {
   private readonly scene: Phaser.Scene;
   private readonly parts: Phaser.GameObjects.GameObject[] = [];
-  private readonly windows: Phaser.GameObjects.Rectangle[] = [];
-  private marker: Phaser.GameObjects.Star | null = null;
+  private readonly windows: Phaser.GameObjects.Image[] = [];
+  private marker: Phaser.GameObjects.Image | null = null;
 
   constructor(
     scene: Phaser.Scene,
     readonly house: House,
+    art: HouseArt,
   ) {
     this.scene = scene;
-    const { chimney } = house;
-    const roof = roofColors[house.id % roofColors.length] ?? colors.red;
-    const wall = house.id % 2 === 0 ? colors.wall : colors.wallAlt;
-    const width = house.right - house.left;
-
-    const g = scene.add.graphics().setDepth(Depth.houses);
-    g.fillStyle(colors.brick).fillRect(chimney.left, chimney.topY, CHIMNEY_WIDTH, house.eaveY - chimney.topY);
-    g.fillStyle(colors.brickDark);
-    for (let y = chimney.topY + 16; y < house.eaveY; y += 16) g.fillRect(chimney.left, y, CHIMNEY_WIDTH, 3);
-    g.fillStyle(wall).fillRect(house.left + 12, house.eaveY, width - 24, GROUND_Y - house.eaveY);
-    g.fillStyle(roof).fillTriangle(
-      house.left,
-      house.eaveY,
-      house.peakX,
-      house.peakY,
-      house.right,
-      house.eaveY,
-    );
-    const capWidth = width * 0.16;
-    const capDrop = ((house.eaveY - house.peakY) * capWidth) / (width / 2);
-    g.fillStyle(colors.snow).fillTriangle(
-      house.peakX - capWidth,
-      house.peakY + capDrop,
-      house.peakX,
-      house.peakY,
-      house.peakX + capWidth,
-      house.peakY + capDrop,
-    );
-    g.fillStyle(colors.snow).fillRoundedRect(chimney.left - 5, chimney.topY - 6, CHIMNEY_WIDTH + 10, 12, 5);
-    g.fillStyle(0x5b3a2a).fillRoundedRect(house.peakX - 16, GROUND_Y - 52, 32, 52, {
-      tl: 14,
-      tr: 14,
-      bl: 0,
-      br: 0,
-    });
-    this.parts.push(g);
-
-    const windowY = house.eaveY + 28;
-    for (const x of [house.left + 32, house.right - 58]) {
-      const pane = scene.add.rectangle(x, windowY, 26, 30, colors.windowDark).setOrigin(0, 0);
-      pane.setStrokeStyle(3, 0x1a2540).setDepth(Depth.houses);
-      this.windows.push(pane);
-      this.parts.push(pane);
+    this.parts.push(scene.add.image(art.x, art.y, art.texture.key).setOrigin(0, 0).setDepth(Depth.houses));
+    for (const window of art.windows) {
+      const lit = scene.add.image(window.x, window.y, ItemKeys.windowLit).setDepth(Depth.houses).setAlpha(0);
+      this.windows.push(lit);
+      this.parts.push(lit);
     }
-
-    if (chimney.kind === "lit") this.addSmoke();
-    else this.addMarker(chimney.kind === "special");
+    if (house.chimney.kind === "lit") this.addSmoke();
+    else this.addMarker(house.chimney.kind === "special");
   }
 
   get right(): number {
@@ -68,17 +32,21 @@ export class HouseView {
   }
 
   light(): void {
-    for (const pane of this.windows) pane.setFillStyle(colors.window);
+    for (const window of this.windows) {
+      this.scene.tweens.add({ targets: window, alpha: 1, duration: 300 });
+    }
+    const { chimney } = this.house;
+    sparkles(this.scene, chimney.centerX, chimney.topY - 10);
     const marker = this.marker;
     if (!marker) return;
     this.marker = null;
     this.scene.tweens.killTweensOf(marker);
     this.scene.tweens.add({
       targets: marker,
-      y: marker.y - 50,
-      scale: 2.2,
+      y: marker.y - 60,
+      scale: marker.scale * 2,
       alpha: 0,
-      duration: 600,
+      duration: 700,
       ease: "Cubic.Out",
       onComplete: () => {
         marker.destroy();
@@ -94,10 +62,9 @@ export class HouseView {
 
   private addMarker(special: boolean): void {
     const { chimney } = this.house;
+    const y = chimney.topY - (special ? 64 : 38);
     if (special) {
-      const halo = this.scene.add
-        .circle(chimney.centerX, chimney.topY - 60, 52, colors.gold, 0.22)
-        .setDepth(Depth.markers);
+      const halo = this.scene.add.circle(chimney.centerX, y, 54, colors.gold, 0.22).setDepth(Depth.markers);
       this.parts.push(halo);
       this.scene.tweens.add({
         targets: halo,
@@ -110,25 +77,19 @@ export class HouseView {
       const trim = this.scene.add.graphics().setDepth(Depth.houses);
       trim
         .fillStyle(colors.gold)
-        .fillRoundedRect(chimney.left - 6, chimney.topY - 7, CHIMNEY_WIDTH + 12, 8, 4);
+        .fillRoundedRect(chimney.left - 6, chimney.topY - 8, CHIMNEY_WIDTH + 12, 8, 4);
       this.parts.push(trim);
     }
+    const scale = special ? 1.2 : 0.5;
     const marker = this.scene.add
-      .star(
-        chimney.centerX,
-        chimney.topY - (special ? 60 : 36),
-        5,
-        special ? 16 : 7,
-        special ? 38 : 16,
-        colors.gold,
-      )
-      .setStrokeStyle(special ? 3 : 0, 0xfff2a8)
+      .image(chimney.centerX, y, ItemKeys.star)
+      .setScale(scale)
       .setDepth(Depth.markers);
     this.scene.tweens.add({
       targets: marker,
-      scale: { from: 0.85, to: 1.2 },
-      alpha: { from: 1, to: 0.7 },
-      duration: 600,
+      scale: { from: scale * 0.85, to: scale * 1.15 },
+      angle: { from: -8, to: 8 },
+      duration: 650,
       yoyo: true,
       repeat: -1,
       ease: "Sine.InOut",
@@ -139,25 +100,24 @@ export class HouseView {
   private addSmoke(): void {
     const { chimney } = this.house;
     const flames = this.scene.add
-      .triangle(chimney.centerX, chimney.topY - 8, 0, 14, 12, -8, 24, 14, 0xff8c42)
+      .triangle(chimney.centerX, chimney.topY - 8, 0, 16, 13, -10, 26, 16, 0xff8c42)
       .setDepth(Depth.markers);
-    this.parts.push(flames);
-    this.scene.tweens.add({ targets: flames, scaleY: 1.3, duration: 260, yoyo: true, repeat: -1 });
-    for (let i = 0; i < 3; i += 1) {
-      const puff = this.scene.add
-        .circle(chimney.centerX, chimney.topY - 10, 10, colors.smoke, 0.7)
-        .setDepth(Depth.markers);
-      this.parts.push(puff);
-      this.scene.tweens.add({
-        targets: puff,
-        y: chimney.topY - 90,
-        x: chimney.centerX - 20,
-        scale: 2.2,
-        alpha: 0,
-        duration: 1800,
-        delay: i * 600,
-        repeat: -1,
-      });
-    }
+    const core = this.scene.add
+      .triangle(chimney.centerX, chimney.topY - 4, 0, 10, 7, -4, 14, 10, 0xffd166)
+      .setDepth(Depth.markers);
+    this.parts.push(flames, core);
+    this.scene.tweens.add({ targets: [flames, core], scaleY: 1.35, duration: 240, yoyo: true, repeat: -1 });
+    const smoke = this.scene.add
+      .particles(chimney.centerX, chimney.topY - 14, ItemKeys.puff, {
+        speedY: { min: -60, max: -40 },
+        speedX: { min: -30, max: -10 },
+        scale: { start: 0.6, end: 1.8 },
+        alpha: { start: 0.6, end: 0 },
+        tint: colors.smoke,
+        lifespan: 1800,
+        frequency: 260,
+      })
+      .setDepth(Depth.markers);
+    this.parts.push(smoke);
   }
 }

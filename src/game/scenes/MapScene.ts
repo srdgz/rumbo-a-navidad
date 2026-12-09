@@ -12,6 +12,7 @@ import { Button } from "../ui/Button";
 import { bellIcon, lockIcon, starIcon } from "../ui/icons";
 import type { LevelSceneData } from "./LevelScene";
 import type { SettingsSceneData } from "./SettingsScene";
+import { audio } from "../audio/AudioEngine";
 
 const NODE_RADIUS = 44;
 const NODES = [
@@ -36,6 +37,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   create(): void {
+    audio.music("menu");
     const save = getSave();
     const allOpen = isDevMode() && this.registry.get(DEV_ALL_OPEN) === true;
     const unlocked = (id: number) => allOpen || isUnlocked(save, id);

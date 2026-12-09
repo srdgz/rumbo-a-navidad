@@ -4,15 +4,15 @@ Juego web de Navidad: Santa Claus despega con su trineo desde un tejado, esquiva
 
 Se juega en el navegador, en el ordenador o en una tablet, y se podrá instalar como app.
 
-> En desarrollo. Ya se juega de la portada al final, con mapa de niveles, dificultad Fácil o Normal y progreso guardado en el dispositivo, aún con gráficos provisionales (Fase 3). Para empezar en un nivel concreto, añade `?nivel=N` a la dirección.
+> En desarrollo. Ya se juega de la portada al final, con mapa de niveles, dificultad Fácil o Normal, progreso guardado en el dispositivo, gráficos definitivos, música y efectos de sonido (Fase 4). Para empezar en un nivel concreto, añade `?nivel=N` a la dirección.
 
 ## Cómo se juega
 
-| Acción        | Ordenador           | Tablet                                   |
-| ------------- | ------------------- | ---------------------------------------- |
-| Subir y bajar | Flechas ↑ ↓ o W / S | Arrastrar el dedo en la mitad izquierda  |
-| Lanzar regalo | Espacio o Intro     | Botón rojo a la derecha (solo en táctil) |
-| Pausa         | P o Esc             | Botón de pausa                           |
+| Acción        | Ordenador           | Tablet            |
+| ------------- | ------------------- | ----------------- |
+| Subir y bajar | Flechas ↑ ↓ o W / S | Arrastrar el dedo |
+| Lanzar regalo | Espacio o Intro     | Tocar la pantalla |
+| Pausa         | P o Esc             | Botón de pausa    |
 
 En tablet se juega en horizontal.
 

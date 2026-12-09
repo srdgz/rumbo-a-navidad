@@ -4,6 +4,7 @@ import type { PlaneElement } from "../../core/levels/types";
 import { planeBox, planePosition, PLANE_WARNING_SECONDS } from "../../core/obstacles";
 import { GAME_WIDTH } from "../../core/world";
 import { texts } from "../../texts";
+import { ObstacleKeys } from "../art/obstacles";
 import { colors, Depth, textStyle } from "../style";
 import type { ElementView, FrameInfo } from "./ElementView";
 
@@ -28,17 +29,9 @@ export class PlaneView implements ElementView {
       .setDepth(Depth.warnings);
     scene.tweens.add({ targets: this.warning, scale: 1.2, duration: 250, yoyo: true, repeat: -1 });
 
-    const blink = scene.add.circle(-80, -4, 5, 0xff4d4d);
+    const blink = scene.add.circle(86, -34, 5, 0xff4d4d);
     this.plane = scene.add
-      .container(0, element.y, [
-        scene.add.triangle(60, -14, 0, 0, 34, 0, 34, -36, 0xc5cfdd),
-        scene.add.ellipse(0, 0, 170, 40, colors.snow),
-        scene.add.rectangle(10, 2, 150, 6, colors.red),
-        scene.add.triangle(-2, 14, 0, 0, 50, 0, 36, 34, 0xc5cfdd),
-        scene.add.ellipse(-64, -6, 26, 16, 0x6fa8dc),
-        ...[-36, -14, 8, 30].map((wx) => scene.add.circle(wx, -6, 4, 0x6fa8dc)),
-        blink,
-      ])
+      .container(0, element.y, [scene.add.image(0, 0, ObstacleKeys.plane).setOrigin(0.5, 0.56), blink])
       .setDepth(Depth.clouds)
       .setVisible(false);
     scene.tweens.add({ targets: blink, alpha: 0.1, duration: 300, yoyo: true, repeat: -1 });

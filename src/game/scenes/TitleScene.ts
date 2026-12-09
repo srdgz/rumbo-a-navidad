@@ -10,6 +10,7 @@ import { Backdrop } from "../systems/Backdrop";
 import { Button } from "../ui/Button";
 import type { NameSceneData } from "./NameScene";
 import type { SettingsSceneData } from "./SettingsScene";
+import { audio } from "../audio/AudioEngine";
 
 const SLEIGH_SPEED = 190;
 
@@ -23,6 +24,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
+    audio.music("menu");
     this.backdrop = null;
     this.sleigh = null;
     this.seconds = 0;

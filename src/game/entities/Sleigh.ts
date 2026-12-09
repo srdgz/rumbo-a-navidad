@@ -1,45 +1,73 @@
 import type * as Phaser from "phaser";
-import { colors, Depth } from "../style";
+import { Animations } from "../art";
+import { CharacterKeys, REINDEER_NOSE, SantaFrame } from "../art/characters";
+import { Depth } from "../style";
+
+const BACK_PAIR = { x: 66, y: -40 } as const;
+const FRONT_PAIR = { x: 112, y: -40 } as const;
+const FAR_OFFSET = { x: 7, y: -5 } as const;
+const FAR_TINT = 0xb4a6b8;
+const HAND = { x: 42, y: 0 } as const;
+const HARNESS = { x: 48, y: 39 } as const;
 
 export class Sleigh {
   readonly view: Phaser.GameObjects.Container;
+  private readonly santa: Phaser.GameObjects.Sprite;
+  private readonly reindeer: Phaser.GameObjects.Sprite[] = [];
+  private readonly scene: Phaser.Scene;
+  private poseTimer: Phaser.Time.TimerEvent | null = null;
+  private scared = false;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
-    const reins = scene.add.rectangle(70, -2, 150, 3, 0xd9c08f);
-    const backDeer = reindeer(scene, 100);
-    const frontDeer = reindeer(scene, 150);
-    const nose = scene.add.circle(178, -14, 5, 0xff3b3b);
-    const glow = scene.add.circle(178, -14, 11, 0xff3b3b, 0.25);
-    const sack = scene.add.ellipse(-30, -22, 34, 30, 0x6b4a2e);
-    const body = scene.add.rectangle(0, 0, 90, 34, colors.red).setStrokeStyle(3, colors.gold);
-    const front = scene.add.ellipse(44, -6, 22, 46, colors.red);
-    const runner = scene.add.rectangle(0, 22, 104, 5, colors.gold);
-    const santa = scene.add.circle(-6, -26, 16, colors.red);
-    const face = scene.add.circle(2, -30, 8, 0xf6c9a8);
-    const beard = scene.add.circle(2, -20, 9, colors.snow);
-    const hat = scene.add.triangle(-6, -44, 0, 14, 22, 14, 6, 0, colors.red);
-    const pompom = scene.add.circle(-2, -47, 4, colors.snow);
+    this.scene = scene;
+    const deer = (pair: { x: number; y: number }, farther: boolean, startFrame: number) => {
+      const sprite = scene.add
+        .sprite(
+          pair.x + (farther ? FAR_OFFSET.x : 0),
+          pair.y + (farther ? FAR_OFFSET.y : 0),
+          CharacterKeys.reindeer,
+          0,
+        )
+        .setOrigin(0, 0);
+      if (farther) sprite.setTint(FAR_TINT);
+      sprite.play({ key: Animations.gallop, startFrame });
+      this.reindeer.push(sprite);
+      return sprite;
+    };
+
+    const reins = scene.add.graphics();
+    reins.lineStyle(2.5, 0xd9c08f);
+    reins.lineBetween(HAND.x, HAND.y, BACK_PAIR.x + HARNESS.x, BACK_PAIR.y + HARNESS.y);
+    reins.lineBetween(
+      BACK_PAIR.x + HARNESS.x,
+      BACK_PAIR.y + HARNESS.y,
+      FRONT_PAIR.x + HARNESS.x,
+      FRONT_PAIR.y + HARNESS.y,
+    );
+
+    const noseX = FRONT_PAIR.x + REINDEER_NOSE.x;
+    const noseY = FRONT_PAIR.y + REINDEER_NOSE.y;
+    const glow = scene.add.circle(noseX, noseY, 11, 0xff3b3b, 0.3);
+    const nose = scene.add.circle(noseX, noseY, 4.5, 0xff3b3b);
+
+    this.santa = scene.add.sprite(-20, -58, CharacterKeys.santa, SantaFrame.normal).setOrigin(0, 0);
 
     this.view = scene.add
       .container(x, y, [
+        deer(FRONT_PAIR, true, 2),
+        deer(BACK_PAIR, true, 1),
         reins,
-        ...backDeer,
-        ...frontDeer,
+        deer(BACK_PAIR, false, 3),
+        deer(FRONT_PAIR, false, 0),
         glow,
         nose,
-        sack,
-        santa,
-        face,
-        beard,
-        hat,
-        pompom,
-        body,
-        front,
-        runner,
+        scene.add.image(-62, -50, CharacterKeys.sack).setOrigin(0, 0),
+        this.santa,
+        scene.add.image(-56, -54, CharacterKeys.sleigh).setOrigin(0, 0),
       ])
       .setDepth(Depth.sleigh);
 
-    scene.tweens.add({ targets: glow, alpha: 0.6, scale: 1.3, duration: 700, yoyo: true, repeat: -1 });
+    scene.tweens.add({ targets: glow, alpha: 0.7, scale: 1.4, duration: 700, yoyo: true, repeat: -1 });
   }
 
   setPosition(x: number, y: number): void {
@@ -49,15 +77,28 @@ export class Sleigh {
   setBlinking(blinking: boolean, timeMs: number): void {
     this.view.setAlpha(blinking && Math.floor(timeMs / 100) % 2 === 0 ? 0.3 : 1);
   }
-}
 
-function reindeer(scene: Phaser.Scene, x: number): Phaser.GameObjects.GameObject[] {
-  return [
-    scene.add.rectangle(x - 14, 10, 5, 16, colors.reindeer),
-    scene.add.rectangle(x + 14, 10, 5, 16, colors.reindeer),
-    scene.add.ellipse(x, -4, 48, 24, colors.reindeer),
-    scene.add.ellipse(x + 24, -16, 18, 16, colors.reindeer),
-    scene.add.rectangle(x + 20, -28, 3, 12, 0xd9c08f),
-    scene.add.rectangle(x + 27, -29, 3, 10, 0xd9c08f),
-  ];
+  wave(): void {
+    if (this.scared) return;
+    this.setPose(SantaFrame.wave, 700);
+  }
+
+  scare(forever = false): void {
+    if (forever) {
+      this.scared = true;
+      this.poseTimer?.remove();
+      this.santa.setFrame(SantaFrame.scared);
+      for (const sprite of this.reindeer) sprite.anims.pause();
+      return;
+    }
+    this.setPose(SantaFrame.scared, 800);
+  }
+
+  private setPose(frame: number, ms: number): void {
+    this.poseTimer?.remove();
+    this.santa.setFrame(frame);
+    this.poseTimer = this.scene.time.delayedCall(ms, () => {
+      if (!this.scared) this.santa.setFrame(SantaFrame.normal);
+    });
+  }
 }

@@ -1,7 +1,9 @@
 import * as Phaser from "phaser";
-import { GAME_WIDTH, SLEIGH_MAX_Y, SLEIGH_MIN_Y } from "../../core/world";
+import { SLEIGH_MAX_Y, SLEIGH_MIN_Y } from "../../core/world";
 
 const KEYBOARD_SPEED = 420;
+const TAP_MAX_MS = 280;
+const TAP_MAX_DISTANCE = 18;
 
 export type InputKind = "keyboard" | "touch";
 
@@ -11,6 +13,7 @@ export class SleighControl {
   private dragPointerId: number | null = null;
   private dragStartPointerY = 0;
   private dragStartTargetY = 0;
+  private readonly downTimes = new Map<number, number>();
   private readonly keys: Phaser.Input.Keyboard.Key[][];
 
   constructor(
@@ -35,7 +38,8 @@ export class SleighControl {
 
     scene.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       if (pointer.wasTouch) onInputKind("touch");
-      if (pointer.x > GAME_WIDTH / 2 || this.dragPointerId !== null) return;
+      this.downTimes.set(pointer.id, pointer.downTime);
+      if (this.dragPointerId !== null) return;
       this.dragPointerId = pointer.id;
       this.dragStartPointerY = pointer.y;
       this.dragStartTargetY = this.targetY;
@@ -50,8 +54,15 @@ export class SleighControl {
     });
     const release = (pointer: Phaser.Input.Pointer) => {
       if (pointer.id === this.dragPointerId) this.dragPointerId = null;
+      const downTime = this.downTimes.get(pointer.id);
+      this.downTimes.delete(pointer.id);
+      return downTime === pointer.downTime;
     };
-    scene.input.on("pointerup", release);
+    scene.input.on("pointerup", (pointer: Phaser.Input.Pointer) => {
+      const startedHere = release(pointer);
+      const isTap = pointer.getDuration() <= TAP_MAX_MS && pointer.getDistance() <= TAP_MAX_DISTANCE;
+      if (startedHere && isTap) onThrow();
+    });
     scene.input.on("pointerupoutside", release);
   }
 

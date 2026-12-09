@@ -141,6 +141,14 @@ Como el resto de proyectos. Un sitio estático, sin variables de entorno.
 
 El código se publica con licencia **MIT**. Los gráficos y sonidos de terceros conservan su licencia (solo CC0 o CC BY), listada en `CREDITS.md`. El README, en español, explica qué es el juego y cómo jugarlo o instalarlo, sin datos de la familia.
 
+### D-22 · Música y efectos sintetizados en el navegador — Aprobada (09/12/2026)
+
+En vez de descargar grabaciones, los villancicos («Noche de paz» y «Jingle Bells», de dominio público) se tocan con arreglos propios en un sintetizador Web Audio, igual que los efectos. No hay archivos de sonido de terceros, el juego pesa poco y funciona sin conexión. Si más adelante se quiere un sonido más real, se puede cambiar por grabaciones CC0 o CC BY apuntadas en `CREDITS.md`.
+
+### D-23 · En la tablet se lanza tocando la pantalla — Aprobada (09/12/2026)
+
+Se quita el botón rojo de lanzar. Un toque corto en cualquier parte de la pantalla lanza el regalo, y arrastrar el dedo en cualquier parte mueve el trineo. Así la pantalla queda más limpia y no hay que buscar el botón con la vista mientras se apunta.
+
 ## Preguntas abiertas
 
 Ninguna.

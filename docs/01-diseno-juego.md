@@ -17,16 +17,17 @@ Un nivel dura entre 60 y 120 segundos, así que da para jugar «solo uno más».
 
 ## Controles
 
-| Acción        | Ordenador           | Tablet                                                 |
-| ------------- | ------------------- | ------------------------------------------------------ |
-| Subir y bajar | Flechas ↑ ↓ o W / S | Arrastrar el dedo en la mitad izquierda de la pantalla |
-| Lanzar regalo | Espacio o Intro     | Botón grande a la derecha, que solo aparece en táctil  |
-| Pausa         | P o Esc             | Botón de pausa arriba a la derecha                     |
+| Acción        | Ordenador           | Tablet                             |
+| ------------- | ------------------- | ---------------------------------- |
+| Subir y bajar | Flechas ↑ ↓ o W / S | Arrastrar el dedo por la pantalla  |
+| Lanzar regalo | Espacio o Intro     | Tocar la pantalla                  |
+| Pausa         | P o Esc             | Botón de pausa arriba a la derecha |
 
 - **En la tablet el arrastre es relativo:** el trineo se mueve lo mismo que el dedo, pero no salta a donde está el dedo. Así el dedo no tapa el trineo y se puede empezar a arrastrar desde cualquier punto.
 - El trineo acelera y frena con suavidad, sin saltos bruscos.
 - Los textos de ayuda muestran las teclas o los gestos según el último tipo de control que se haya usado.
-- El botón de lanzar tiene una espera de 0,4 s para que no salgan muchos regalos de golpe.
+- **En la tablet un toque corto lanza** (dura menos de 0,28 s y el dedo se mueve menos de 18 px). Si el dedo se desliza, es un arrastre y solo mueve el trineo. Se puede jugar con un dedo o con un pulgar para volar y el otro para lanzar.
+- Lanzar tiene una espera de 0,4 s para que no salgan muchos regalos de golpe.
 
 ## El trineo
 

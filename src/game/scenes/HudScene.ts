@@ -1,14 +1,12 @@
 import * as Phaser from "phaser";
 import type { RunSnapshot } from "../../core/run";
 import { GAME_WIDTH } from "../../core/world";
-import { publish } from "../../platform/testHooks";
 import { texts } from "../../texts";
 import { LevelEvents, RegistryKeys, type Hint, type LevelInfo } from "../events";
 import { colors, textStyle } from "../style";
 import type { InputKind } from "../systems/SleighControl";
 import { bellIcon, drawGiftIcon, drawHeart } from "../ui/icons";
 
-const BUTTON = { x: 1170, y: 380, radius: 64 };
 const PAUSE = { x: GAME_WIDTH - 52, y: 46, radius: 32 };
 const SCORE_RIGHT = GAME_WIDTH - 112;
 const HINT_Y = 200;
@@ -18,7 +16,6 @@ export class HudScene extends Phaser.Scene {
   private gifts!: Phaser.GameObjects.Text;
   private delivered!: Phaser.GameObjects.Text;
   private score!: Phaser.GameObjects.Text;
-  private throwButton!: Phaser.GameObjects.Container;
   private bell!: Phaser.GameObjects.Container;
   private hint: Phaser.GameObjects.Text | null = null;
   private shownScore = 0;
@@ -42,14 +39,10 @@ export class HudScene extends Phaser.Scene {
     this.bell = bellIcon(this, SCORE_RIGHT - 180, 46, 15, true).setVisible(false);
 
     this.createPauseButton();
-    this.createThrowButton();
     this.showIntro();
 
     const onRun = (_parent: unknown, snapshot: RunSnapshot) => {
       this.renderSnapshot(snapshot);
-    };
-    const onInputKind = (_parent: unknown, kind: InputKind) => {
-      this.renderInputKind(kind);
     };
     const onHint = (hint: Hint) => {
       this.showHint(hint.text, hint.ms);
@@ -57,17 +50,14 @@ export class HudScene extends Phaser.Scene {
     const events = this.registry.events;
     const levelEvents = this.scene.get("level").events;
     events.on(`changedata-${RegistryKeys.run}`, onRun);
-    events.on(`changedata-${RegistryKeys.inputKind}`, onInputKind);
     levelEvents.on(LevelEvents.hint, onHint);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       events.off(`changedata-${RegistryKeys.run}`, onRun);
-      events.off(`changedata-${RegistryKeys.inputKind}`, onInputKind);
       levelEvents.off(LevelEvents.hint, onHint);
     });
 
     const snapshot = this.registry.get(RegistryKeys.run) as RunSnapshot | undefined;
     if (snapshot) this.renderSnapshot(snapshot);
-    this.renderInputKind(this.inputKind());
   }
 
   private inputKind(): InputKind {
@@ -92,12 +82,6 @@ export class HudScene extends Phaser.Scene {
     }
   }
 
-  private renderInputKind(kind: InputKind): void {
-    const visible = kind === "touch";
-    this.throwButton.setVisible(visible);
-    publish({ throwButton: visible ? "visible" : "hidden" });
-  }
-
   private createPauseButton(): void {
     const circle = this.add
       .circle(PAUSE.x, PAUSE.y, PAUSE.radius, colors.skyTop, 0.7)
@@ -107,24 +91,6 @@ export class HudScene extends Phaser.Scene {
     this.add.rectangle(PAUSE.x + 8, PAUSE.y, 8, 26, colors.snow);
     circle.on("pointerdown", () => {
       this.scene.get("level").events.emit(LevelEvents.pause);
-    });
-  }
-
-  private createThrowButton(): void {
-    const button = this.add.container(BUTTON.x, BUTTON.y);
-    this.throwButton = button;
-    const circle = this.add
-      .circle(0, 0, BUTTON.radius, colors.red, 0.9)
-      .setStrokeStyle(5, colors.gold)
-      .setInteractive({ useHandCursor: true });
-    const icon = this.add.graphics();
-    drawGiftIcon(icon, 0, -10, 1.6);
-    const label = this.add.text(0, 34, texts.hud.throw, textStyle(18)).setOrigin(0.5);
-    button.add([circle, icon, label]);
-
-    circle.on("pointerdown", () => {
-      this.scene.get("level").events.emit(LevelEvents.throw);
-      this.tweens.add({ targets: button, scale: { from: 0.88, to: 1 }, duration: 160 });
     });
   }
 

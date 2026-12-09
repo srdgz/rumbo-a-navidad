@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import { GAME_HEIGHT, GAME_WIDTH } from "../core/world";
+import { BootScene } from "./scenes/BootScene";
 import { EndingScene } from "./scenes/EndingScene";
 import { HudScene } from "./scenes/HudScene";
 import { LevelScene } from "./scenes/LevelScene";
@@ -29,6 +30,7 @@ export function createGameConfig(parent: HTMLElement): Phaser.Types.Core.GameCon
       activePointers: 3,
     },
     scene: [
+      BootScene,
       TitleScene,
       NameScene,
       MapScene,

@@ -1,29 +1,21 @@
-import * as Phaser from "phaser";
-import { colors, Depth } from "../style";
+import type * as Phaser from "phaser";
+import { GIFT_WRAPS, ItemKeys } from "../art/items";
+import { Depth } from "../style";
 
-const wraps = [colors.red, colors.green, 0x3f7fd6, 0x9b59b6] as const;
 let nextWrap = 0;
 
 export class GiftView {
-  private readonly view: Phaser.GameObjects.Container;
+  private readonly view: Phaser.GameObjects.Image;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
-    const wrap = wraps[nextWrap % wraps.length] ?? colors.red;
+    this.view = scene.add.image(x, y, ItemKeys.gift, nextWrap % GIFT_WRAPS).setDepth(Depth.gifts);
     nextWrap += 1;
-    this.view = scene.add
-      .container(x, y, [
-        scene.add.rectangle(0, 0, 24, 24, wrap).setStrokeStyle(2, 0x0b1d3a, 0.4),
-        scene.add.rectangle(0, 0, 5, 24, colors.gold),
-        scene.add.rectangle(0, 0, 24, 5, colors.gold),
-        scene.add.ellipse(-5, -14, 10, 7, colors.gold),
-        scene.add.ellipse(5, -14, 10, 7, colors.gold),
-      ])
-      .setDepth(Depth.gifts);
+    this.view.setRotation(-0.2);
   }
 
   update(x: number, y: number, dt: number): void {
     this.view.setPosition(x, y);
-    this.view.rotation += dt * 2.5;
+    this.view.rotation += dt * 1.6;
   }
 
   sinkInto(x: number, y: number): void {

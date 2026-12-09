@@ -38,9 +38,11 @@ src/
 │       └── validate.ts    Comprobaciones de los niveles
 ├── levels/        Datos de los 8 niveles y de los tramos del modo infinito
 ├── game/          Todo lo que depende de Phaser
-│   ├── scenes/            Boot, Preload, Title, Name, Map, Level, Hud, Pause, Results, Settings, Ending, Endless
+│   ├── art/               Dibujos en SVG generados en código y su carga como texturas
+│   ├── audio/             Sintetizador Web Audio: efectos, partituras y música
+│   ├── scenes/            Boot, Title, Name, Map, Level, Hud, Pause, Results, Settings, Ending, Endless
 │   ├── entities/          Sleigh, Gift, House, Chimney y un archivo por obstáculo
-│   ├── systems/           Spawner por posición, parallax, entrada unificada y sonido
+│   ├── systems/           Parallax, entrada unificada, partículas y herramientas de desarrollo
 │   └── ui/                Botones, paneles y tipografía comunes
 ├── platform/      Lo que toca el navegador
 │   ├── storage.ts         localStorage con versión y migraciones
@@ -58,14 +60,14 @@ Reglas:
 ## Escenas
 
 ```
-Boot → Preload → Title ─┬─→ Name (solo la primera vez) → Map
-                        ├─→ Map → Level (+ Hud en paralelo) → Results → Map / Level
-                        ├─→ Settings
-                        └─→ Endless (+ Hud) → Results
+Boot → Title ─┬─→ Name (solo la primera vez) → Map
+              ├─→ Map → Level (+ Hud en paralelo) → Results → Map / Level
+              ├─→ Settings
+              └─→ Endless (+ Hud) → Results
 Level 8 completado → Ending → Map
 ```
 
-- **Hud** es una escena que corre encima de Level, para que el marcador no se mueva con la cámara. Lee el estado de la partida del `registry` de Phaser, que Level actualiza, y pide lanzar regalos con un evento de Level.
+- **Hud** es una escena que corre encima de Level, para que el marcador no se mueva con la cámara. Lee el estado de la partida del `registry` de Phaser, que Level actualiza. Los toques para lanzar los recoge Level directamente, porque el Hud ya no tiene botón de lanzar.
 - **Pause** detiene Level y Hud y se superpone.
 
 ## Bucle y física
