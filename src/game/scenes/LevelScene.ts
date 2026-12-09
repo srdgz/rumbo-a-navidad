@@ -54,6 +54,10 @@ import { SleighControl, type InputKind } from "../systems/SleighControl";
 import { Trajectory } from "../systems/Trajectory";
 import type { PauseSceneData } from "./PauseScene";
 import type { ResultsSceneData } from "./ResultsScene";
+import { audio } from "../audio/AudioEngine";
+import { houseArt, type HouseArt } from "../art/houses";
+import { queueArt } from "../art/load";
+import { snowPuff, sparkles } from "../systems/fx";
 
 export interface LevelSceneData {
   readonly levelId?: number;
@@ -102,6 +106,7 @@ export class LevelScene extends Phaser.Scene {
   private spawnables: Spawnable[] = [];
   private nextSpawn = 0;
   private houseViews = new Map<number, HouseView>();
+  private houseArts = new Map<number, HouseArt>();
   private live: LiveElement[] = [];
   private collectibles: CollectibleView[] = [];
   private gifts: LiveGift[] = [];
@@ -136,6 +141,7 @@ export class LevelScene extends Phaser.Scene {
   init(data: LevelSceneData): void {
     this.level = levelById(pickLevel(data.levelId));
     this.houses = elementsOf(this.level, "house").map((element, index) => buildHouse(index, element));
+    this.houseArts = new Map(this.houses.map((house) => [house.id, houseArt(house)]));
     this.solids = solidBoxes(this.level);
     this.winds = elementsOf(this.level, "wind");
     this.fogs = elementsOf(this.level, "fog");
@@ -165,7 +171,16 @@ export class LevelScene extends Phaser.Scene {
     this.slowing = false;
   }
 
+  preload(): void {
+    queueArt(
+      this,
+      [...this.houseArts.values()].map((art) => art.texture),
+    );
+  }
+
   create(): void {
+    audio.music("level");
+    audio.sleighBells(true);
     const settings = DIFFICULTIES[this.difficulty];
     const targets = targetChimneys(this.level);
     this.run = new Run({
@@ -347,6 +362,7 @@ export class LevelScene extends Phaser.Scene {
       popText(this, this.sleighX(), this.sleighY - 60, texts.popups.empty, "#f4f7fb", 24);
       return;
     }
+    audio.play("throw");
     const state = this.launchState();
     this.gifts.push({ state, view: new GiftView(this, state.x, state.y) });
     this.publishState();
@@ -371,6 +387,8 @@ export class LevelScene extends Phaser.Scene {
       this.run.miss();
       gift.view.update(outcome.x, outcome.y, 0);
       gift.view.splat();
+      snowPuff(this, outcome.x, outcome.y, 6);
+      audio.play("miss");
       popText(this, outcome.x, outcome.y - 30, texts.popups.miss, "#f4f7fb", 22);
       this.publishState();
       if (this.tutorial && !this.earlyShown) {
@@ -388,6 +406,8 @@ export class LevelScene extends Phaser.Scene {
     switch (delivery.type) {
       case "delivered": {
         this.houseViews.get(house.id)?.light();
+        this.sleigh.wave();
+        audio.play(delivery.special ? "special" : delivery.perfect ? "perfect" : "deliver");
         const multiplier = delivery.multiplier > 1 ? `  ×${delivery.multiplier}` : "";
         const label = delivery.perfect
           ? `${texts.popups.perfect} +${delivery.points}${multiplier}`
@@ -404,6 +424,7 @@ export class LevelScene extends Phaser.Scene {
         break;
       case "burned":
         popText(this, x, y, `${texts.popups.burned} ${delivery.points}`, "#ff8c42", 28);
+        audio.play("burned");
         break;
     }
     this.publishState();
@@ -417,6 +438,10 @@ export class LevelScene extends Phaser.Scene {
 
     hit.view.hit();
     this.cameras.main.shake(180, 0.006);
+    this.sleigh.scare();
+    snowPuff(this, this.sleighX() + 40, this.sleighY);
+    audio.play("crash");
+    audio.play("heart");
     this.publishState();
     if (!this.run.alive) this.crash();
   }
@@ -426,6 +451,8 @@ export class LevelScene extends Phaser.Scene {
     this.collectibles = this.collectibles.filter((view) => {
       if (!intersects(box, view.box)) return true;
       view.collect();
+      sparkles(this, view.element.x, view.element.y, view.kind === "giftbox" ? 0x9fe3ff : 0xffd166);
+      audio.play(view.kind === "bell" ? "bell" : "collect");
       this.announce(view.element, this.run.collect(view.kind));
       return false;
     });
@@ -467,9 +494,12 @@ export class LevelScene extends Phaser.Scene {
     this.control.enabled = false;
     this.result = this.run.finish();
     this.tweens.add({ targets: this.sleigh.view, angle: 25, duration: 500, ease: "Back.Out" });
+    this.sleigh.scare(true);
+    audio.sleighBells(false);
   }
 
   private showResults(): void {
+    audio.sleighBells(false);
     if (!this.result) return;
     this.phase = "done";
     this.scene.pause();
@@ -542,7 +572,8 @@ export class LevelScene extends Phaser.Scene {
         spawnables.push({
           at: house.left,
           create: () => {
-            this.houseViews.set(house.id, new HouseView(this, house));
+            const art = this.houseArts.get(house.id);
+            if (art) this.houseViews.set(house.id, new HouseView(this, house, art));
           },
         });
         continue;

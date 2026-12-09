@@ -2,17 +2,17 @@ import type * as Phaser from "phaser";
 import type { Rect } from "../../core/geometry";
 import type { CloudElement } from "../../core/levels/types";
 import { cloudBox, CLOUD_SIZE, STORM_SIZE } from "../../core/obstacles";
-import { colors, Depth } from "../style";
+import { ObstacleKeys } from "../art/obstacles";
+import { Depth } from "../style";
 import type { ElementView, FrameInfo } from "./ElementView";
 
-const STORM_BODY = 0x343b58;
-const STORM_LIGHT = 0x4a5274;
+const ART_SCALE = 0.95;
 const LIGHTNING_PERIOD = 3.2;
 const LIGHTNING_SECONDS = 0.35;
 
 export class CloudView implements ElementView {
   private readonly view: Phaser.GameObjects.Container;
-  private readonly bolt: Phaser.GameObjects.Graphics | null = null;
+  private readonly bolt: Phaser.GameObjects.Image | null = null;
   private readonly box: Rect;
   private readonly phase: number;
 
@@ -21,30 +21,16 @@ export class CloudView implements ElementView {
     private readonly cloud: CloudElement,
   ) {
     const storm = cloud.kind === "storm";
-    const scale = storm ? STORM_SIZE.width / CLOUD_SIZE.width : 1;
-    const body = storm ? STORM_BODY : colors.cloud;
-    const light = storm ? STORM_LIGHT : colors.cloudLight;
+    const scale = (storm ? STORM_SIZE.width / CLOUD_SIZE.width : 1) * ART_SCALE;
     const parts: Phaser.GameObjects.GameObject[] = [];
 
     if (storm) {
-      const bolt = scene.add.graphics();
-      bolt.lineStyle(7, 0xfff2a8, 0.9);
-      bolt.lineBetween(6, 38, -8, 80);
-      bolt.lineBetween(-8, 80, 12, 82);
-      bolt.lineBetween(12, 82, -10, 128);
-      bolt.setAlpha(0);
+      const bolt = scene.add.image(0, 38, ObstacleKeys.bolt).setOrigin(0.5, 0).setAlpha(0);
       this.bolt = bolt;
       parts.push(bolt);
     }
 
-    parts.push(
-      scene.add.ellipse(-48, 12, 92, 58, body),
-      scene.add.ellipse(46, 12, 96, 60, body),
-      scene.add.ellipse(0, -6, 110, 82, body),
-      scene.add.ellipse(-8, -20, 60, 34, light),
-      scene.add.ellipse(40, -2, 44, 24, light),
-      scene.add.rectangle(0, 30, 160, 14, body),
-    );
+    parts.push(scene.add.image(0, 0, storm ? ObstacleKeys.storm : ObstacleKeys.cloud).setOrigin(0.5, 0.55));
 
     this.view = scene.add.container(cloud.x, cloud.y, parts).setDepth(Depth.clouds).setScale(scale);
     this.box = cloudBox(cloud);

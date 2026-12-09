@@ -6,9 +6,12 @@ import { publish } from "../../platform/testHooks";
 import { texts } from "../../texts";
 import { Sleigh } from "../entities/Sleigh";
 import { getSave } from "../save";
-import { colors, Depth, textStyle } from "../style";
+import { Depth, textStyle } from "../style";
 import { Backdrop } from "../systems/Backdrop";
 import { Button } from "../ui/Button";
+import { audio } from "../audio/AudioEngine";
+import { ItemKeys } from "../art/items";
+import { CONFETTI } from "../systems/fx";
 
 export class EndingScene extends Phaser.Scene {
   private backdrop!: Backdrop;
@@ -20,6 +23,7 @@ export class EndingScene extends Phaser.Scene {
   }
 
   create(): void {
+    audio.music("menu");
     this.seconds = 0;
     const cx = GAME_WIDTH / 2;
     const save = getSave();
@@ -56,13 +60,14 @@ export class EndingScene extends Phaser.Scene {
     });
 
     this.add
-      .particles(0, -20, "backdrop-flake", {
+      .particles(0, -20, ItemKeys.confetti, {
         x: { min: 0, max: GAME_WIDTH },
         lifespan: 5000,
         speedY: { min: 60, max: 140 },
         speedX: { min: -30, max: 30 },
         scale: { min: 0.6, max: 1.4 },
-        tint: [colors.gold, colors.red, colors.green, colors.snow],
+        rotate: { start: 0, end: 540 },
+        tint: CONFETTI,
         frequency: 60,
       })
       .setDepth(Depth.popups - 1);

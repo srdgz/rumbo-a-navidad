@@ -8,6 +8,7 @@ import { colors, textStyle } from "../style";
 import { Button, drawPanel } from "../ui/Button";
 import { VolumeControl } from "../ui/VolumeControl";
 import type { LevelSceneData } from "./LevelScene";
+import { audio } from "../audio/AudioEngine";
 
 export interface PauseSceneData {
   readonly levelId: number;
@@ -19,6 +20,11 @@ export class PauseScene extends Phaser.Scene {
   }
 
   create({ levelId }: PauseSceneData): void {
+    audio.duck(true);
+    audio.sleighBells(false);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      audio.duck(false);
+    });
     const cx = GAME_WIDTH / 2;
     const cy = GAME_HEIGHT / 2;
     this.add.rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, colors.skyTop, 0.65).setInteractive();
@@ -26,6 +32,7 @@ export class PauseScene extends Phaser.Scene {
     this.add.text(cx, cy - 225, texts.pause.title, textStyle(46, "#ffd166")).setOrigin(0.5);
 
     const resume = () => {
+      audio.sleighBells(true);
       this.scene.stop();
       this.scene.resume("hud");
       this.scene.resume("level");
@@ -56,11 +63,11 @@ export class PauseScene extends Phaser.Scene {
       fontSize: 26,
     });
 
-    const { audio } = getSave();
-    new VolumeControl(this, cx - 300, cy + 75, texts.pause.music, audio.music, (music) => {
+    const volumes = getSave().audio;
+    new VolumeControl(this, cx - 300, cy + 75, texts.pause.music, volumes.music, (music) => {
       updateSave((save) => withAudio(save, { music }));
     });
-    new VolumeControl(this, cx - 300, cy + 165, texts.pause.sfx, audio.sfx, (sfx) => {
+    new VolumeControl(this, cx - 300, cy + 165, texts.pause.sfx, volumes.sfx, (sfx) => {
       updateSave((save) => withAudio(save, { sfx }));
     });
 

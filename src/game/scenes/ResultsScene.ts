@@ -9,6 +9,8 @@ import { colors, textStyle } from "../style";
 import { Button, drawPanel } from "../ui/Button";
 import { starIcon } from "../ui/icons";
 import type { LevelSceneData } from "./LevelScene";
+import { audio } from "../audio/AudioEngine";
+import { confetti } from "../systems/fx";
 
 export interface ResultsSceneData {
   readonly levelId: number;
@@ -101,6 +103,12 @@ export class ResultsScene extends Phaser.Scene {
       keyboard?.once("keydown-ESC", toMap);
     });
 
+    audio.play(result.completed ? "complete" : "fail");
+    if (result.completed) {
+      this.time.delayedCall(300 + result.stars * 350, () => {
+        confetti(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 + 40, 50 + result.stars * 25);
+      });
+    }
     publish({ scene: "results", completed: result.completed, stars: result.stars });
   }
 
@@ -110,7 +118,16 @@ export class ResultsScene extends Phaser.Scene {
       starIcon(this, x, y, 48, false);
       if (i >= stars) continue;
       const star = starIcon(this, x, y, 48, true).setScale(0);
-      this.tweens.add({ targets: star, scale: 1, delay: 300 + i * 350, duration: 400, ease: "Back.Out" });
+      this.tweens.add({
+        targets: star,
+        scale: 1,
+        delay: 300 + i * 350,
+        duration: 400,
+        ease: "Back.Out",
+        onStart: () => {
+          audio.play("star", i);
+        },
+      });
     }
   }
 }

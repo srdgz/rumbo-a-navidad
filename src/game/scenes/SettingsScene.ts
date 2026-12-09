@@ -10,6 +10,7 @@ import { Backdrop } from "../systems/Backdrop";
 import { Button, drawPanel } from "../ui/Button";
 import { VolumeControl } from "../ui/VolumeControl";
 import type { NameSceneData } from "./NameScene";
+import { audio } from "../audio/AudioEngine";
 
 export interface SettingsSceneData {
   readonly returnTo: "title" | "map";
@@ -26,6 +27,7 @@ export class SettingsScene extends Phaser.Scene {
   }
 
   create({ returnTo }: SettingsSceneData): void {
+    audio.music("menu");
     this.returnTo = returnTo;
     this.confirm = null;
     const cx = GAME_WIDTH / 2;

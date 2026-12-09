@@ -4,6 +4,7 @@ export const texts = {
     back: "Volver",
     yes: "Sí",
     no: "No",
+    loading: "Preparando el trineo…",
   },
   titleScreen: {
     play: "Jugar",

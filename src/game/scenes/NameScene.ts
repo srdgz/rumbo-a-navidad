@@ -7,6 +7,7 @@ import { getSave, updateSave } from "../save";
 import { textStyle } from "../style";
 import { Backdrop } from "../systems/Backdrop";
 import { Button, drawPanel } from "../ui/Button";
+import { audio } from "../audio/AudioEngine";
 
 export interface SceneTarget {
   readonly key: string;
@@ -36,6 +37,7 @@ export class NameScene extends Phaser.Scene {
   }
 
   create({ next }: NameSceneData): void {
+    audio.music("menu");
     const cx = GAME_WIDTH / 2;
     new Backdrop(this, "pueblo");
     drawPanel(this, cx, 330, 760, 470);
