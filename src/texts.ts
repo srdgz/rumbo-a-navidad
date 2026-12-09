@@ -9,6 +9,7 @@ export const texts = {
   titleScreen: {
     play: "Jugar",
     settings: "Ajustes",
+    endless: "Modo infinito",
     hello: (name: string) => `¡Hola, ${name}!`,
     subtitle: "Ayuda a Santa a repartir los regalos de Nochebuena",
   },
@@ -28,7 +29,9 @@ export const texts = {
   hud: {
     delivered: (delivered: number, min: number) =>
       delivered >= min ? `Entregados ${delivered} ✓` : `Entregados ${delivered} / ${min}`,
-    gifts: (gifts: number) => `× ${gifts}`,
+    gifts: (gifts: number) => (Number.isFinite(gifts) ? `× ${gifts}` : "× ∞"),
+    deliveredEndless: (delivered: number) => `Entregados ${delivered}`,
+    endless: (best: number) => (best > 0 ? `Modo infinito · Récord ${best}` : "Modo infinito"),
     level: (id: number, name: string) => `Nivel ${id} · ${name}`,
   },
   hints: {
@@ -57,6 +60,18 @@ export const texts = {
     map: "Ir al mapa",
     music: "Música",
     sfx: "Efectos",
+    exit: "Salir",
+  },
+  endless: {
+    title: "Modo infinito",
+    rules: "Regalos sin fin, cada vez más rápido.\nVuela hasta que se acaben los corazones.",
+    best: (score: number) => `Récord: ${score}`,
+    noBest: "Aún no hay récord. ¡Estrénalo!",
+    red: "Trineo rojo",
+    golden: "Trineo dorado",
+    locked: (bells: number, total: number) => `Reúne las ${total} campanas doradas\n(llevas ${bells})`,
+    play: "¡A volar!",
+    faster: "¡Más rápido!",
   },
   results: {
     completed: "¡Nivel completado!",
@@ -70,6 +85,12 @@ export const texts = {
     newBest: "¡Nuevo récord!",
     best: (score: number) => `Récord: ${score}`,
     bell: "¡Encontraste la campana dorada!",
+    endless: "¡Gran vuelo!",
+    endlessFor: (name: string) => `¡Gran vuelo, ${name}!`,
+    flight: (seconds: number) =>
+      `Tiempo de vuelo: ${String(Math.floor(seconds / 60))}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`,
+    deliveredCount: (delivered: number) => `Regalos entregados: ${delivered}`,
+    exit: "Salir",
     again: "Otra vez",
     next: "Siguiente",
     map: "Mapa",

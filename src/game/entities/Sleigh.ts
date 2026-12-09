@@ -2,6 +2,7 @@ import type * as Phaser from "phaser";
 import { Animations } from "../art";
 import { CharacterKeys, REINDEER_NOSE, SantaFrame } from "../art/characters";
 import { Depth } from "../style";
+import { goldenTrail } from "../systems/fx";
 
 const BACK_PAIR = { x: 66, y: -40 } as const;
 const FRONT_PAIR = { x: 112, y: -40 } as const;
@@ -18,7 +19,7 @@ export class Sleigh {
   private poseTimer: Phaser.Time.TimerEvent | null = null;
   private scared = false;
 
-  constructor(scene: Phaser.Scene, x: number, y: number) {
+  constructor(scene: Phaser.Scene, x: number, y: number, golden = false) {
     this.scene = scene;
     const deer = (pair: { x: number; y: number }, farther: boolean, startFrame: number) => {
       const sprite = scene.add
@@ -63,9 +64,10 @@ export class Sleigh {
         nose,
         scene.add.image(-62, -50, CharacterKeys.sack).setOrigin(0, 0),
         this.santa,
-        scene.add.image(-56, -54, CharacterKeys.sleigh).setOrigin(0, 0),
+        scene.add.image(-56, -54, golden ? CharacterKeys.sleighGold : CharacterKeys.sleigh).setOrigin(0, 0),
       ])
       .setDepth(Depth.sleigh);
+    if (golden) goldenTrail(scene, this.view);
 
     scene.tweens.add({ targets: glow, alpha: 0.7, scale: 1.4, duration: 700, yoyo: true, repeat: -1 });
   }

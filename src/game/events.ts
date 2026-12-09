@@ -13,6 +13,8 @@ export interface LevelInfo {
   readonly id: number;
   readonly name: string;
   readonly tutorial: boolean;
+  readonly endless: boolean;
+  readonly best: number;
 }
 
 export interface Hint {

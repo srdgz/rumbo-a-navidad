@@ -4,6 +4,7 @@ import { publish } from "../../platform/testHooks";
 import { levelFromUrl } from "../../platform/url";
 import { texts } from "../../texts";
 import { Sleigh } from "../entities/Sleigh";
+import { endlessUnlocked } from "../../core/progress";
 import { getSave } from "../save";
 import { Depth, textStyle } from "../style";
 import { Backdrop } from "../systems/Backdrop";
@@ -53,22 +54,37 @@ export class TitleScene extends Phaser.Scene {
     const play = () => {
       this.play();
     };
-    new Button(this, cx, 480, texts.titleScreen.play, play, {
+    const endless = endlessUnlocked(getSave());
+    new Button(this, cx, endless ? 470 : 480, texts.titleScreen.play, play, {
       width: 300,
       height: 84,
       fontSize: 38,
     }).view.setDepth(Depth.popups);
-    new Button(
-      this,
-      cx,
-      585,
-      texts.titleScreen.settings,
-      () => {
-        const data: SettingsSceneData = { returnTo: "title" };
-        this.scene.start("settings", data);
-      },
-      { width: 240, height: 64, kind: "secondary", fontSize: 28 },
-    ).view.setDepth(Depth.popups);
+    const settings = () => {
+      const data: SettingsSceneData = { returnTo: "title" };
+      this.scene.start("settings", data);
+    };
+    const small = { height: 64, kind: "secondary", fontSize: 28 } as const;
+    if (endless) {
+      new Button(
+        this,
+        cx - 150,
+        580,
+        texts.titleScreen.endless,
+        () => {
+          this.scene.start("endless");
+        },
+        { ...small, width: 280 },
+      ).view.setDepth(Depth.popups);
+      new Button(this, cx + 150, 580, texts.titleScreen.settings, settings, {
+        ...small,
+        width: 240,
+      }).view.setDepth(Depth.popups);
+    } else {
+      new Button(this, cx, 585, texts.titleScreen.settings, settings, { ...small, width: 240 }).view.setDepth(
+        Depth.popups,
+      );
+    }
 
     this.input.keyboard?.once("keydown-ENTER", play);
     this.input.keyboard?.once("keydown-SPACE", play);

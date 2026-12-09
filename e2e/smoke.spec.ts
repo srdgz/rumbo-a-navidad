@@ -5,6 +5,9 @@ const GAME_HEIGHT = 720;
 const TAP_POINT = { x: 900, y: 520 };
 const PAUSE_BUTTON = { x: GAME_WIDTH - 52, y: 46 };
 const SAVE_KEY = "rumbo-a-navidad";
+const ENDLESS_BUTTON = { x: GAME_WIDTH / 2 - 150, y: 580 };
+const GOLDEN_CARD = { x: GAME_WIDTH / 2 + 190, y: 420 };
+const PAUSE_EXIT = { x: GAME_WIDTH / 2 + 150, y: GAME_HEIGHT / 2 - 40 };
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -35,6 +38,12 @@ async function gamePoint(page: Page, x: number, y: number): Promise<{ x: number;
   const box = await page.locator("#game canvas").boundingBox();
   if (!box) throw new Error("Missing canvas");
   return { x: box.x + (x / GAME_WIDTH) * box.width, y: box.y + (y / GAME_HEIGHT) * box.height };
+}
+
+async function pressGame(page: Page, isMobile: boolean, target: { x: number; y: number }): Promise<void> {
+  const point = await gamePoint(page, target.x, target.y);
+  if (isMobile) await page.touchscreen.tap(point.x, point.y);
+  else await page.mouse.click(point.x, point.y);
 }
 
 test("the menus lead from the title to level 1", async ({ page }) => {
@@ -161,4 +170,44 @@ test("a tablet in portrait asks to rotate it", async ({ page, isMobile }) => {
 
   await page.setViewportSize(viewport);
   await expect(page.getByRole("alert")).toBeHidden();
+});
+
+test("the endless mode opens after level 8 and goes back to the title", async ({ page, isMobile }) => {
+  const errors = collectErrors(page);
+  await page.goto("/");
+  await expectScene(page, "title");
+  await page.evaluate((key) => {
+    const levels = Object.fromEntries(
+      [1, 2, 3, 4, 5, 6, 7, 8].map((id) => [id, { stars: 1, bestScore: 500, bell: id < 8 }]),
+    );
+    const save = {
+      version: 1,
+      playerName: "Prueba",
+      difficulty: "normal",
+      levels,
+      endlessBest: 0,
+      goldenSleigh: false,
+      audio: { music: 7, sfx: 8 },
+    };
+    localStorage.setItem(key, JSON.stringify(save));
+  }, SAVE_KEY);
+  await page.reload();
+  await expectScene(page, "title");
+
+  await pressGame(page, isMobile, ENDLESS_BUTTON);
+  await expectScene(page, "endless");
+  await pressGame(page, isMobile, GOLDEN_CARD);
+  await expect(page.locator("body")).toHaveAttribute("data-sleigh", "red");
+
+  await page.keyboard.press("Enter");
+  await expectScene(page, "level");
+  await expect(page.locator("body")).toHaveAttribute("data-mode", "endless");
+  await expect(page.locator("body")).toHaveAttribute("data-gifts", "Infinity");
+
+  if (isMobile) await pressGame(page, isMobile, PAUSE_BUTTON);
+  else await page.keyboard.press("p");
+  await expectScene(page, "pause");
+  await pressGame(page, isMobile, PAUSE_EXIT);
+  await expectScene(page, "title");
+  expect(errors).toEqual([]);
 });
