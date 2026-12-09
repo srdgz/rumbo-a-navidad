@@ -19,6 +19,8 @@ Ilustración **plana, redondeada y cálida**, como un cuento: formas simples, si
 
 Cada escenario cambia el tono del cielo y del fondo, pero mantiene esta paleta.
 
+**Título:** «Rumbo a Navidad» usa la fuente libre **Titan One** (SIL OFL), dorada con borde rojo oscuro y una capa de nieve dibujada en código sobre cada letra, con bordes ondulados y alguna gota. Se eligió en vez de Christmas Mallow, que inspiró el estilo, porque esa es una demo solo para uso personal y el repositorio es público. El archivo de la fuente y su licencia están en `src/game/art/fonts/`. El resto de textos sigue con la letra del sistema.
+
 ## Capas de fondo (parallax)
 
 | Capa      | Contenido                                | Velocidad respecto al mundo |

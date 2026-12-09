@@ -9,6 +9,7 @@ import { getSave } from "../save";
 import { Depth, textStyle } from "../style";
 import { Backdrop } from "../systems/Backdrop";
 import { Button } from "../ui/Button";
+import { snowTitle } from "../ui/snowTitle";
 import type { NameSceneData } from "./NameScene";
 import type { SettingsSceneData } from "./SettingsScene";
 import { audio } from "../audio/AudioEngine";
@@ -40,7 +41,7 @@ export class TitleScene extends Phaser.Scene {
     const cx = GAME_WIDTH / 2;
     this.backdrop = new Backdrop(this, "pueblo");
     this.sleigh = new Sleigh(this, -300, 360);
-    this.add.text(cx, 150, texts.title, textStyle(88, "#ffd166")).setOrigin(0.5).setDepth(Depth.popups);
+    snowTitle(this, cx, 150, texts.title, 96).setDepth(Depth.popups);
     this.add.text(cx, 232, texts.titleScreen.subtitle, textStyle(26)).setOrigin(0.5).setDepth(Depth.popups);
 
     const { playerName } = getSave();
