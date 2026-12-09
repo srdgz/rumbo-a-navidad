@@ -1,5 +1,6 @@
 import type * as Phaser from "phaser";
 import { colors, textStyle } from "../style";
+import { audio } from "../audio/AudioEngine";
 
 export type ButtonKind = "primary" | "secondary" | "selected";
 
@@ -44,6 +45,7 @@ export class Button {
 
     hit.on("pointerdown", () => {
       if (!this.enabled) return;
+      audio.play("click");
       scene.tweens.add({ targets: this.view, scale: { from: 0.92, to: 1 }, duration: 140 });
       onClick();
     });
