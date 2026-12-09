@@ -50,28 +50,27 @@ Cada nivel introduce **una sola cosa nueva** y repite las anteriores. La velocid
 
 ## Formato de un nivel
 
-Cada nivel es un archivo en `src/levels/` que exporta un objeto tipado. Las posiciones van en **píxeles de mundo** desde el inicio del nivel, y las alturas en píxeles desde arriba sobre los 720 de la pantalla lógica.
+Cada nivel es un archivo en `src/levels/` que exporta un objeto tipado. Las posiciones van en **píxeles de mundo** desde el inicio del nivel, y las alturas en píxeles desde arriba sobre los 720 de la pantalla lógica. El nivel termina cuando el trineo llega a `length`.
 
 ```ts
-export const nivel1: LevelDefinition = {
+export const level1: LevelDefinition = {
   id: 1,
   name: "Primer vuelo",
   theme: "pueblo",
-  speed: 1.0,
+  speed: 1,
   minDelivered: 3,
   trajectoryHint: true,
   length: 13200,
   elements: [
-    { x: 900, kind: "house", style: "casita", chimney: "normal" },
-    { x: 1500, kind: "cloud", y: 180 },
-    { x: 2100, kind: "house", style: "casita-alta", chimney: "normal" },
-    { x: 2400, kind: "star", y: 260 },
-    { x: 5200, kind: "bell", y: 60 },
+    { kind: "house", x: 1500, width: 220, eaveY: 580, chimney: "normal", chimneyOffset: 160 },
+    { kind: "cloud", x: 2500, y: 200 },
   ],
 };
 ```
 
-El texto de ayuda del nivel 1 se define en el propio nivel, con un evento en la posición donde debe aparecer.
+- **Casa:** `x` es su borde izquierdo, `eaveY` la altura del alero y `chimneyOffset` la posición de la chimenea desde el borde izquierdo. El tejado mide 60 px y la boca de la chimenea queda 85 px por encima del alero.
+- **Nube:** `x` e `y` son su centro.
+- Las estrellas, galletas, regalos extra, campanas y el resto de obstáculos se añaden al formato en la Fase 2, igual que los textos de ayuda del nivel 1 en la Fase 3.
 
 ## Validación automática
 

@@ -20,7 +20,7 @@ Un nivel dura entre 60 y 120 segundos, así que da para jugar «solo uno más».
 | Acción        | Ordenador           | Tablet                                                 |
 | ------------- | ------------------- | ------------------------------------------------------ |
 | Subir y bajar | Flechas ↑ ↓ o W / S | Arrastrar el dedo en la mitad izquierda de la pantalla |
-| Lanzar regalo | Espacio o Intro     | Botón grande abajo a la derecha                        |
+| Lanzar regalo | Espacio o Intro     | Botón grande a la derecha, que solo aparece en táctil  |
 | Pausa         | P o Esc             | Botón de pausa arriba a la derecha                     |
 
 - **En la tablet el arrastre es relativo:** el trineo se mueve lo mismo que el dedo, pero no salta a donde está el dedo. Así el dedo no tapa el trineo y se puede empezar a arrastrar desde cualquier punto.
