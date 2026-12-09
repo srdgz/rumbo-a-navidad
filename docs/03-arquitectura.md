@@ -6,7 +6,7 @@ Documentos relacionados: [00 · Decisiones](00-decisiones.md) · [01 · Diseño 
 
 | Pieza       | Elección                                                                                            |
 | ----------- | --------------------------------------------------------------------------------------------------- |
-| Motor       | Phaser 4 (4.2.x) con físicas Arcade                                                                 |
+| Motor       | Phaser 4 (4.2.x), sin motor de físicas: el movimiento y los choques se calculan en `core`           |
 | Lenguaje    | TypeScript estricto                                                                                 |
 | Build       | Vite 8                                                                                              |
 | PWA         | vite-plugin-pwa 2 (si no es compatible con Vite 8 al empezar, un service worker propio con Workbox) |
@@ -22,8 +22,10 @@ Las versiones exactas se fijan en la Fase 0 con lo último estable de ese moment
 ```
 src/
 ├── core/          Reglas del juego en TypeScript puro, sin Phaser
-│   ├── gift.ts            Trayectoria del regalo y punto de caída
-│   ├── chimney.ts         ¿Ha entrado? ¿Ha sido perfecto?
+│   ├── gift.ts            Vuelo del regalo, acierto en chimenea, fallo y predicción
+│   ├── house.ts           Tejado y chimenea de cada casa
+│   ├── geometry.ts        Rectángulos de choque
+│   ├── run.ts             Estado de una partida: corazones, saco, entregas, racha y resultado
 │   ├── scoring.ts         Puntos, rachas y bonificación final
 │   ├── stars.ts           Estrellas de un resultado
 │   ├── difficulty.ts      Ajustes de Fácil y Normal
@@ -61,15 +63,15 @@ Boot → Preload → Title ─┬─→ Name (solo la primera vez) → Map
 Level 8 completado → Ending → Map
 ```
 
-- **Hud** es una escena que corre encima de Level, para que el marcador no se mueva con la cámara.
+- **Hud** es una escena que corre encima de Level, para que el marcador no se mueva con la cámara. Lee el estado de la partida del `registry` de Phaser, que Level actualiza, y pide lanzar regalos con un evento de Level.
 - **Pause** detiene Level y Hud y se superpone.
 
 ## Bucle y física
 
 - **Mundo que avanza:** la cámara sigue un punto que avanza a la velocidad del nivel, y el trineo se mueve con ella. Los elementos tienen posición fija en el mundo, como en el formato de [02 · Niveles](02-niveles.md).
-- **Aparición por posición:** el spawner crea cada elemento cuando entra a 300 px del borde derecho y lo destruye al salir por la izquierda. Los objetos se reutilizan con grupos de Phaser para no crear basura.
-- **Regalo:** al lanzarlo recibe la velocidad horizontal de la cámara y gravedad. En el modo «regalo mágico» no hay modo aparte: se ajusta la línea de trayectoria con la misma fórmula de `core/gift.ts`, así lo que se dibuja coincide siempre con lo que pasa.
-- **Choques:** físicas Arcade con cajas reducidas al 70 % (ver [El trineo](01-diseno-juego.md#el-trineo)).
+- **Aparición por posición:** cada elemento se crea cuando está a 300 px del borde derecho y se destruye cuando queda 200 px por detrás del borde izquierdo.
+- **Regalo:** al lanzarlo recibe la velocidad horizontal del trineo y cae con gravedad (1100 px/s²). `core/gift.ts` avanza el regalo paso a paso y decide si entra por la boca de una chimenea, cae en un tejado o llega al suelo. La línea de trayectoria simula el mismo regalo con las mismas funciones, así lo que se dibuja coincide siempre con lo que pasa (hay un test que lo comprueba).
+- **Choques:** rectángulos reducidos al 70 % del dibujo (ver [El trineo](01-diseno-juego.md#el-trineo)), comprobados en `core/geometry.ts`. No se usan las físicas Arcade de Phaser: con objetos que no rebotan ni se empujan, calcularlo en `core` es más sencillo, determinista y fácil de probar.
 - **Paso fijo:** la lógica avanza a 60 pasos por segundo, aunque la pantalla vaya a 120 Hz o baje de 60. El juego se comporta igual en todos los dispositivos.
 
 ## Escalado y dispositivos

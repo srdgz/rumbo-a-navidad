@@ -1,0 +1,17 @@
+# Partidas de prueba
+
+Después de las fases 1, 2 y 4, la jugadora prueba el juego y se apunta aquí lo que pasó. Sirve para ajustar la dificultad según [02 · Niveles](02-niveles.md#partidas-de-prueba).
+
+## Qué observar
+
+- ¿Entiende cómo volar y lanzar sin que se lo expliquen?
+- ¿Cuántos intentos necesita para completar el nivel y cuántas estrellas saca?
+- ¿Dónde se frustra o se aburre?
+- ¿Qué es lo que más le gusta?
+- ¿Quiere jugar otra vez al terminar?
+
+## Fase 1 · Nivel 1
+
+| Fecha | Dispositivo | Dificultad | Intentos | Estrellas | Notas |
+| ----- | ----------- | ---------- | -------- | --------- | ----- |
+|       |             | Normal     |          |           |       |

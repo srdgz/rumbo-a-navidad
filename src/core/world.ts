@@ -1,3 +1,9 @@
 export const GAME_WIDTH = 1280;
 export const GAME_HEIGHT = 720;
 export const BASE_SPEED = 220;
+export const GROUND_Y = 700;
+export const GRAVITY = 1100;
+export const FIXED_STEP = 1 / 60;
+export const SLEIGH_SCREEN_X = 320;
+export const SLEIGH_MIN_Y = 90;
+export const SLEIGH_MAX_Y = 430;
