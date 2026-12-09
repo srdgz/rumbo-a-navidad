@@ -3,14 +3,19 @@ import {
   bellsFound,
   currentLevel,
   emptySave,
+  endlessUnlocked,
   isUnlocked,
   normalizeName,
   parseSave,
+  recordEndless,
   recordResult,
   resetProgress,
   totalStars,
+  usesGoldenSleigh,
   withAudio,
+  withGoldenSleigh,
   withName,
+  type SaveData,
 } from "./progress";
 import type { RunResult } from "./run";
 
@@ -79,6 +84,37 @@ describe("recording results", () => {
     const reset = resetProgress({ ...save, difficulty: "facil" });
     expect(reset.levels).toEqual({});
     expect(reset).toMatchObject({ playerName: "Ana", difficulty: "facil", audio: { music: 2 } });
+  });
+});
+
+describe("endless mode", () => {
+  const withLevels = (bells: number): SaveData => {
+    let save = emptySave();
+    for (let id = 1; id <= 8; id += 1) {
+      save = recordResult(save, id, result({ bell: id <= bells })).save;
+    }
+    return save;
+  };
+
+  it("opens after completing level 8", () => {
+    expect(endlessUnlocked(emptySave())).toBe(false);
+    expect(endlessUnlocked(withLevels(0))).toBe(true);
+  });
+
+  it("keeps the best score and only celebrates beating a previous one", () => {
+    const first = recordEndless(emptySave(), 500);
+    expect(first).toMatchObject({ newBest: false, bestScore: 500 });
+    expect(recordEndless(first.save, 300)).toMatchObject({ newBest: false, bestScore: 500 });
+    const better = recordEndless(first.save, 700);
+    expect(better).toMatchObject({ newBest: true, bestScore: 700 });
+    expect(better.save.endlessBest).toBe(700);
+  });
+
+  it("lets the golden sleigh be chosen only with the 8 bells", () => {
+    expect(usesGoldenSleigh(withGoldenSleigh(withLevels(7), true))).toBe(false);
+    const golden = withGoldenSleigh(withLevels(8), true);
+    expect(usesGoldenSleigh(golden)).toBe(true);
+    expect(usesGoldenSleigh(withGoldenSleigh(golden, false))).toBe(false);
   });
 });
 

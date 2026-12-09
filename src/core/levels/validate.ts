@@ -18,9 +18,9 @@ const GAP_STEP_Y = 4;
 const MIN_FREE_GAP = 1.6;
 const HITBOX_HEIGHT = SLEIGH_BOUNDS.height * SLEIGH_HITBOX_FACTOR;
 
-export function validateLevel(level: LevelDefinition): string[] {
+export function validateLevel(level: LevelDefinition, expectedBells = 1): string[] {
   const errors: string[] = [];
-  checkElements(level, errors);
+  checkElements(level, expectedBells, errors);
   checkHouses(level, errors);
   checkTargets(level, errors);
 
@@ -38,7 +38,7 @@ export function validateLevel(level: LevelDefinition): string[] {
   return errors;
 }
 
-function checkElements(level: LevelDefinition, errors: string[]): void {
+function checkElements(level: LevelDefinition, expectedBells: number, errors: string[]): void {
   const reachTop = SLEIGH_MIN_Y + SLEIGH_BOUNDS.top - 22;
   const reachBottom = SLEIGH_MAX_Y + SLEIGH_BOUNDS.top + SLEIGH_BOUNDS.height + 22;
 
@@ -84,7 +84,7 @@ function checkElements(level: LevelDefinition, errors: string[]): void {
   });
 
   const bells = elementsOf(level, "bell").length;
-  if (bells !== 1) errors.push(`the level has ${bells} bells instead of 1`);
+  if (bells !== expectedBells) errors.push(`the level has ${bells} bells instead of ${expectedBells}`);
 }
 
 function checkHouses(level: LevelDefinition, errors: string[]): void {
