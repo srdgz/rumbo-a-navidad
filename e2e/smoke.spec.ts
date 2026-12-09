@@ -43,6 +43,17 @@ test("the game boots into level 1 without errors", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("a level can be opened from the address", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/?nivel=8");
+
+  await expect(page.locator("body")).toHaveAttribute("data-scene", "level");
+  await expect(page.locator("body")).toHaveAttribute("data-level", "8");
+  await expect(page.locator("body")).toHaveAttribute("data-gifts", "15");
+  await expect(page.locator("body")).toHaveAttribute("data-bell", "false");
+  expect(errors).toEqual([]);
+});
+
 test("the canvas keeps the 16:9 game inside the screen", async ({ page }) => {
   await openLevel(page);
 

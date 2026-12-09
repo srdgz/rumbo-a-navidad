@@ -15,6 +15,7 @@ export class HudScene extends Phaser.Scene {
   private delivered!: Phaser.GameObjects.Text;
   private score!: Phaser.GameObjects.Text;
   private throwButton!: Phaser.GameObjects.Container;
+  private bell!: Phaser.GameObjects.Container;
   private shownScore = 0;
 
   constructor() {
@@ -32,6 +33,7 @@ export class HudScene extends Phaser.Scene {
     this.gifts = this.add.text(78, 98, "", textStyle(28)).setOrigin(0, 0.5);
     this.delivered = this.add.text(168, 98, "", textStyle(22, "#ffd166")).setOrigin(0, 0.5);
     this.score = this.add.text(GAME_WIDTH - 36, 46, "0", textStyle(34)).setOrigin(1, 0.5);
+    this.bell = this.createBell(GAME_WIDTH - 210, 46);
 
     this.createThrowButton();
     this.showHint();
@@ -65,6 +67,10 @@ export class HudScene extends Phaser.Scene {
     }
     this.gifts.setText(texts.hud.gifts(snapshot.giftsLeft));
     this.delivered.setText(texts.hud.delivered(snapshot.delivered, snapshot.minDelivered));
+    if (snapshot.bell && !this.bell.visible) {
+      this.bell.setVisible(true);
+      this.tweens.add({ targets: this.bell, scale: { from: 2.2, to: 1 }, duration: 500, ease: "Back.Out" });
+    }
     if (snapshot.score !== this.shownScore) {
       this.shownScore = snapshot.score;
       this.score.setText(String(snapshot.score));
@@ -76,6 +82,17 @@ export class HudScene extends Phaser.Scene {
     const visible = kind === "touch";
     this.throwButton.setVisible(visible);
     publish({ throwButton: visible ? "visible" : "hidden" });
+  }
+
+  private createBell(x: number, y: number): Phaser.GameObjects.Container {
+    return this.add
+      .container(x, y, [
+        this.add.triangle(0, 0, -12, 12, 12, 12, 0, -15, colors.gold),
+        this.add.circle(0, -4, 10, colors.gold),
+        this.add.rectangle(0, 12, 28, 5, 0xf0b43c),
+        this.add.circle(0, 16, 4, 0xf0b43c),
+      ])
+      .setVisible(false);
   }
 
   private createThrowButton(): void {

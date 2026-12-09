@@ -15,3 +15,16 @@ Después de las fases 1, 2 y 4, la jugadora prueba el juego y se apunta aquí lo
 | Fecha | Dispositivo | Dificultad | Intentos | Estrellas | Notas |
 | ----- | ----------- | ---------- | -------- | --------- | ----- |
 |       |             | Normal     |          |           |       |
+
+## Fase 2 · Los 8 niveles
+
+| Nivel | Fecha | Dispositivo | Dificultad | Intentos | Estrellas | Campana | Notas |
+| ----- | ----- | ----------- | ---------- | -------- | --------- | ------- | ----- |
+| 1     |       |             | Normal     |          |           |         |       |
+| 2     |       |             | Normal     |          |           |         |       |
+| 3     |       |             | Normal     |          |           |         |       |
+| 4     |       |             | Normal     |          |           |         |       |
+| 5     |       |             | Normal     |          |           |         |       |
+| 6     |       |             | Normal     |          |           |         |       |
+| 7     |       |             | Normal     |          |           |         |       |
+| 8     |       |             | Normal     |          |           |         |       |

@@ -8,6 +8,7 @@ import { colors, textStyle } from "../style";
 
 export interface ResultsSceneData {
   readonly levelId: number;
+  readonly nextLevelId: number | null;
   readonly result: RunResult;
 }
 
@@ -18,7 +19,7 @@ export class ResultsScene extends Phaser.Scene {
     super("results");
   }
 
-  create({ levelId, result }: ResultsSceneData): void {
+  create({ levelId, nextLevelId, result }: ResultsSceneData): void {
     const cx = GAME_WIDTH / 2;
     const cy = GAME_HEIGHT / 2;
     this.add.rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, colors.skyTop, 0.6);
@@ -29,25 +30,34 @@ export class ResultsScene extends Phaser.Scene {
     this.add.text(cx, cy - 175, title(result), textStyle(40, "#ffd166")).setOrigin(0.5);
     this.drawStars(cx, cy - 85, result.stars);
 
-    const lines = [texts.results.delivered(result.delivered, result.normalChimneys)];
+    const lines = [texts.results.delivered(result.delivered, result.targetChimneys)];
     if (!result.completed && !result.outOfHearts) {
       lines.unshift(texts.results.missing(result.minDelivered - result.delivered));
     }
     if (result.leftoverBonus > 0) lines.push(texts.results.leftover(result.leftoverBonus));
     lines.push(texts.results.score(result.score));
+    if (result.bell) lines.push(texts.results.bell);
     this.add
-      .text(cx, cy + 40, lines.join("\n"), { ...textStyle(26), align: "center", lineSpacing: 10 })
+      .text(cx, cy + 45, lines.join("\n"), { ...textStyle(24), align: "center", lineSpacing: 8 })
       .setOrigin(0.5);
 
-    const again = () => {
-      const data: LevelSceneData = { levelId };
+    const play = (id: number) => () => {
+      const data: LevelSceneData = { levelId: id };
       this.scene.start("level", data);
     };
-    this.makeButton(cx, cy + 165, texts.results.again, again);
+    const again = play(levelId);
+    const next = result.completed && nextLevelId !== null ? play(nextLevelId) : null;
+    if (next) {
+      this.makeButton(cx - 150, cy + 175, texts.results.again, again, false);
+      this.makeButton(cx + 150, cy + 175, texts.results.next, next, true);
+    } else {
+      this.makeButton(cx, cy + 175, texts.results.again, again, true);
+    }
     this.time.delayedCall(KEY_DELAY_MS, () => {
       const keyboard = this.input.keyboard;
-      keyboard?.once("keydown-ENTER", again);
-      keyboard?.once("keydown-SPACE", again);
+      const main = next ?? again;
+      keyboard?.once("keydown-ENTER", main);
+      keyboard?.once("keydown-SPACE", main);
     });
 
     publish({ scene: "results", completed: result.completed, stars: result.stars });
@@ -63,9 +73,9 @@ export class ResultsScene extends Phaser.Scene {
     }
   }
 
-  private makeButton(x: number, y: number, label: string, onClick: () => void): void {
+  private makeButton(x: number, y: number, label: string, onClick: () => void, primary: boolean): void {
     const background = this.add
-      .rectangle(x, y, 260, 70, colors.red)
+      .rectangle(x, y, 260, 70, primary ? colors.red : 0x2c3e66)
       .setStrokeStyle(4, colors.gold)
       .setInteractive({ useHandCursor: true });
     this.add.text(x, y, label, textStyle(30)).setOrigin(0.5);

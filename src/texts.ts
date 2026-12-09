@@ -16,6 +16,12 @@ export const texts = {
     burned: "¡Uy, quema!",
     miss: "¡Plof!",
     empty: "¡No quedan regalos!",
+    special: "¡La chimenea de casa!",
+    cookie: "¡Ñam! +1 ♥",
+    cookieFull: "¡Ñam!",
+    giftbox: "+1 regalo",
+    bell: "¡Campana dorada!",
+    warning: "!",
   },
   results: {
     completed: "¡Nivel completado!",
@@ -25,6 +31,8 @@ export const texts = {
     delivered: (delivered: number, total: number) => `Regalos entregados: ${delivered} de ${total}`,
     leftover: (points: number) => `Regalos que sobraron: +${points}`,
     score: (score: number) => `Puntos: ${score}`,
+    bell: "¡Encontraste la campana dorada!",
     again: "Otra vez",
+    next: "Siguiente",
   },
 } as const;

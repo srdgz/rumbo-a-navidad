@@ -1,8 +1,10 @@
 export const POINTS = {
   delivery: 100,
   perfectBonus: 50,
+  specialBonus: 500,
   burned: -50,
   leftoverGift: 20,
+  star: 10,
 } as const;
 
 export function streakMultiplier(streak: number): number {
