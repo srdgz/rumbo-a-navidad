@@ -10,23 +10,25 @@ import {
   type GiftState,
   type GiftWorld,
 } from "../../core/gift";
+import { EndlessCourse, endlessSpeed, speedLevel } from "../../core/endless";
 import { buildHouse, type House } from "../../core/house";
 import {
-  elementsOf,
   isCollectible,
   targetChimneys,
   type CollectibleElement,
   type FogElement,
   type LevelDefinition,
   type LevelElement,
+  type Theme,
   type WindElement,
 } from "../../core/levels/types";
 import { CLOUD_SIZE, firstThrowFor, fogAt, solidBoxes, STORM_SIZE, windAt } from "../../core/obstacles";
-import { isCompleted, recordResult } from "../../core/progress";
+import { isCompleted, recordEndless, recordResult, usesGoldenSleigh } from "../../core/progress";
 import { Run, type CollectResult, type RunResult } from "../../core/run";
 import { GIFT_DROP_OFFSET_Y, sleighBounds, sleighHitbox } from "../../core/sleigh";
 import { FIXED_STEP, GAME_WIDTH, SLEIGH_SCREEN_X } from "../../core/world";
 import { levels, levelById, nextLevelId } from "../../levels";
+import { SECTION_LENGTH, sections as endlessSections } from "../../levels/endless";
 import { isTouchDevice } from "../../platform/device";
 import { publish } from "../../platform/testHooks";
 import { isDevMode, levelFromUrl } from "../../platform/url";
@@ -61,6 +63,7 @@ import { snowPuff, sparkles } from "../systems/fx";
 
 export interface LevelSceneData {
   readonly levelId?: number;
+  readonly endless?: boolean;
 }
 
 type Phase = "takeoff" | "flying" | "finishing" | "crashed" | "done";
@@ -94,6 +97,16 @@ const SLOW_MOTION = 0.25;
 const SLOW_MOTION_MAX_MS = 900;
 const HINT_NOW_MS = 2200;
 const HINT_EARLY_MS = 4000;
+const SPEED_RATE = 1.5;
+const ENDLESS_THEMES: readonly Theme[] = [
+  "pueblo",
+  "bosque",
+  "ciudad",
+  "barrio",
+  "puerto",
+  "montana",
+  "tormenta",
+];
 
 export class LevelScene extends Phaser.Scene {
   private level!: LevelDefinition;
@@ -133,20 +146,28 @@ export class LevelScene extends Phaser.Scene {
   private earlyShown = false;
   private slowUntilMs = 0;
   private slowing = false;
+  private course: EndlessCourse | null = null;
+  private nextHouseId = 0;
+  private flightSeconds = 0;
 
   constructor() {
     super("level");
   }
 
   init(data: LevelSceneData): void {
-    this.level = levelById(pickLevel(data.levelId));
-    this.houses = elementsOf(this.level, "house").map((element, index) => buildHouse(index, element));
-    this.houseArts = new Map(this.houses.map((house) => [house.id, houseArt(house)]));
-    this.solids = solidBoxes(this.level);
-    this.winds = elementsOf(this.level, "wind");
-    this.fogs = elementsOf(this.level, "fog");
-    this.spawnables = this.buildSpawnables();
+    this.course = data.endless
+      ? new EndlessCourse(endlessSections, Math.floor(Math.random() * 2 ** 31))
+      : null;
+    this.level = this.course ? endlessLevel() : levelById(pickLevel(data.levelId));
+    this.houses = [];
+    this.houseArts = new Map();
+    this.solids = [];
+    this.winds = [];
+    this.fogs = [];
+    this.spawnables = [];
     this.nextSpawn = 0;
+    this.nextHouseId = 0;
+    this.flightSeconds = 0;
     this.houseViews = new Map();
     this.live = [];
     this.collectibles = [];
@@ -164,32 +185,39 @@ export class LevelScene extends Phaser.Scene {
     this.lastPublished = "";
     const save = getSave();
     this.difficulty = save.difficulty;
-    this.tutorial = this.level.id === 1 && !isCompleted(save, 1);
+    this.tutorial = !this.course && this.level.id === 1 && !isCompleted(save, 1);
     this.nowShown = false;
     this.earlyShown = false;
     this.slowing = false;
-    this.slowing = false;
+    if (this.course) this.extendCourse();
+    else this.addElements(this.level.elements);
   }
 
   preload(): void {
+    const arts = this.course ? endlessHouseArts() : [...this.houseArts.values()];
     queueArt(
       this,
-      [...this.houseArts.values()].map((art) => art.texture),
+      arts.map((art) => art.texture),
     );
   }
 
   create(): void {
     audio.music("level");
     audio.sleighBells(true);
+    const save = getSave();
     const settings = DIFFICULTIES[this.difficulty];
     const targets = targetChimneys(this.level);
-    this.run = new Run({
-      hearts: settings.hearts,
-      sack: sackSize(this.difficulty, targets),
-      minDelivered: this.level.minDelivered,
-      targetChimneys: targets,
-    });
-    this.fullSpeed = scrollSpeed(this.difficulty, this.level.speed);
+    this.run = new Run(
+      this.course
+        ? { hearts: settings.hearts, sack: Number.POSITIVE_INFINITY, minDelivered: 0, targetChimneys: 0 }
+        : {
+            hearts: settings.hearts,
+            sack: sackSize(this.difficulty, targets),
+            minDelivered: this.level.minDelivered,
+            targetChimneys: targets,
+          },
+    );
+    this.fullSpeed = scrollSpeed(this.difficulty, this.course ? endlessSpeed(0) : this.level.speed);
     this.showTrajectory = showsTrajectory(this.difficulty, this.level.trajectoryHint);
 
     this.cameras.main.setScroll(0, 0);
@@ -197,8 +225,9 @@ export class LevelScene extends Phaser.Scene {
     this.backdrop = new Backdrop(this, this.level.theme);
     this.fog = new FogLayer(this);
     this.drawLaunchRoof();
-    this.drawFinish();
-    this.sleigh = new Sleigh(this, SLEIGH_SCREEN_X, TAKEOFF_Y);
+    if (!this.course) this.drawFinish();
+    const golden = this.course !== null && usesGoldenSleigh(save);
+    this.sleigh = new Sleigh(this, SLEIGH_SCREEN_X, TAKEOFF_Y, golden);
     this.trajectory = new Trajectory(this);
     this.control = new SleighControl(
       this,
@@ -211,7 +240,13 @@ export class LevelScene extends Phaser.Scene {
       },
     );
     this.registry.set(RegistryKeys.inputKind, isTouchDevice() ? "touch" : "keyboard");
-    const info: LevelInfo = { id: this.level.id, name: this.level.name, tutorial: this.tutorial };
+    const info: LevelInfo = {
+      id: this.level.id,
+      name: this.level.name,
+      tutorial: this.tutorial,
+      endless: this.course !== null,
+      best: save.endlessBest,
+    };
     this.registry.set(RegistryKeys.level, info);
 
     const onPause = () => {
@@ -242,7 +277,7 @@ export class LevelScene extends Phaser.Scene {
     this.spawnAhead();
     this.publishState();
     this.scene.launch("hud");
-    publish({ scene: "level", level: this.level.id, bell: false });
+    publish({ scene: "level", level: this.level.id, bell: false, mode: this.course ? "endless" : "levels" });
   }
 
   override update(_time: number, deltaMs: number): void {
@@ -275,7 +310,8 @@ export class LevelScene extends Phaser.Scene {
         break;
       }
       case "flying":
-        this.speed = this.fullSpeed;
+        if (this.course) this.speedUp(dt);
+        this.speed += (this.fullSpeed - this.speed) * (1 - Math.exp(-SPEED_RATE * dt));
         this.control.update(dt, windAt(this.winds, this.sleighX()).push);
         this.sleighY += (this.control.targetY - this.sleighY) * (1 - Math.exp(-FOLLOW_RATE * dt));
         if (this.tutorial) this.guideFirstThrow();
@@ -292,6 +328,7 @@ export class LevelScene extends Phaser.Scene {
 
     this.distance += this.speed * dt;
     this.stepGifts(dt);
+    this.extendCourse();
     this.spawnAhead();
     const now = this.simMs / 1000;
     for (const { view, born } of this.live) view.update({ seconds: now - born, distance: this.distance });
@@ -299,7 +336,7 @@ export class LevelScene extends Phaser.Scene {
     if (this.phase === "flying") {
       this.checkCollisions();
       this.checkCollectibles();
-      if (this.sleighX() >= this.level.length) this.finish();
+      if (!this.course && this.sleighX() >= this.level.length) this.finish();
     }
 
     this.despawnBehind();
@@ -499,9 +536,22 @@ export class LevelScene extends Phaser.Scene {
     this.phase = "done";
     this.scene.pause();
     const result = this.result;
+    if (this.course) {
+      const endless = recordEndless(getSave(), result.score);
+      updateSave(() => endless.save);
+      const data: ResultsSceneData = {
+        kind: "endless",
+        result,
+        record: endless,
+        seconds: this.flightSeconds,
+      };
+      this.scene.launch("results", data);
+      return;
+    }
     const record = recordResult(getSave(), this.level.id, result);
     updateSave(() => record.save);
     const data: ResultsSceneData = {
+      kind: "level",
       levelId: this.level.id,
       nextLevelId: nextLevelId(this.level.id),
       result,
@@ -515,7 +565,7 @@ export class LevelScene extends Phaser.Scene {
     if (!this.scene.isActive()) return;
     this.scene.pause();
     this.scene.pause("hud");
-    const data: PauseSceneData = { levelId: this.level.id };
+    const data: PauseSceneData = { levelId: this.level.id, endless: this.course !== null };
     this.scene.launch("pause", data);
   }
 
@@ -543,7 +593,7 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private skipToEnd(): void {
-    if (this.phase !== "flying") return;
+    if (this.phase !== "flying" || this.course) return;
     this.distance = Math.max(this.distance, this.level.length - GAME_WIDTH);
     for (
       let next = this.spawnables[this.nextSpawn];
@@ -555,32 +605,57 @@ export class LevelScene extends Phaser.Scene {
     this.despawnBehind();
   }
 
-  private buildSpawnables(): Spawnable[] {
-    let houseIndex = 0;
-    const spawnables: Spawnable[] = [];
-    for (const element of this.level.elements) {
-      if (element.kind === "fog") continue;
+  private speedUp(dt: number): void {
+    const before = speedLevel(this.flightSeconds);
+    this.flightSeconds += dt;
+    if (speedLevel(this.flightSeconds) === before) return;
+    const faster = scrollSpeed(this.difficulty, endlessSpeed(this.flightSeconds));
+    if (faster <= this.fullSpeed) return;
+    this.fullSpeed = faster;
+    popText(this, this.sleighX() + 60, this.sleighY - 80, texts.endless.faster, "#9fe3ff", 30);
+  }
+
+  private extendCourse(): void {
+    const course = this.course;
+    if (!course) return;
+    while (course.length < this.distance + SPAWN_AHEAD + SECTION_LENGTH) {
+      const placed = course.next(this.flightSeconds);
+      this.addElements(placed.elements, endlessSections.indexOf(placed.section));
+    }
+  }
+
+  private addElements(elements: readonly LevelElement[], artId?: number): void {
+    const added: Spawnable[] = [];
+    for (const element of elements) {
+      if (element.kind === "fog") {
+        this.fogs.push(element);
+        continue;
+      }
       if (element.kind === "house") {
-        const house = this.houses[houseIndex];
-        houseIndex += 1;
-        if (!house) continue;
-        spawnables.push({
+        const house = buildHouse(this.nextHouseId, element);
+        this.nextHouseId += 1;
+        const art = houseArt(artId === undefined ? house : { ...house, id: artId });
+        this.houses.push(house);
+        this.houseArts.set(house.id, art);
+        added.push({
           at: house.left,
           create: () => {
-            const art = this.houseArts.get(house.id);
-            if (art) this.houseViews.set(house.id, new HouseView(this, house, art));
+            this.houseViews.set(house.id, new HouseView(this, house, art));
           },
         });
         continue;
       }
-      spawnables.push({
+      if (element.kind === "wind") this.winds.push(element);
+      added.push({
         at: spawnAt(element),
         create: () => {
           this.spawnElement(element);
         },
       });
     }
-    return spawnables.sort((a, b) => a.at - b.at);
+    this.solids.push(...solidBoxes({ ...this.level, elements }));
+    this.spawnables = [...this.spawnables.slice(this.nextSpawn), ...added].sort((a, b) => a.at - b.at);
+    this.nextSpawn = 0;
   }
 
   private spawnElement(element: Exclude<LevelElement, { kind: "house" | "fog" }>): void {
@@ -649,6 +724,18 @@ export class LevelScene extends Phaser.Scene {
       view.destroy();
       return false;
     });
+    if (this.course) this.forgetBehind(limit - DESPAWN_BEHIND);
+  }
+
+  private forgetBehind(limit: number): void {
+    this.houses = this.houses.filter((house) => {
+      if (house.right >= limit) return true;
+      this.houseArts.delete(house.id);
+      return false;
+    });
+    this.solids = this.solids.filter((solid) => solid.x + solid.width >= limit);
+    this.winds = this.winds.filter((wind) => wind.x + wind.length >= limit);
+    this.fogs = this.fogs.filter((fog) => fog.x + fog.length >= limit);
   }
 
   private publishState(): void {
@@ -683,6 +770,28 @@ export class LevelScene extends Phaser.Scene {
     g.fillStyle(colors.red).fillTriangle(x + 8, 250, x + 8, 320, x + 110, 285);
     this.add.text(x + 14, 272, "Meta", textStyle(22)).setDepth(Depth.houses);
   }
+}
+
+function endlessLevel(): LevelDefinition {
+  const theme = ENDLESS_THEMES[Math.floor(Math.random() * ENDLESS_THEMES.length)] ?? "pueblo";
+  return {
+    id: 0,
+    name: texts.endless.title,
+    theme,
+    speed: 1,
+    minDelivered: 0,
+    trajectoryHint: false,
+    length: Number.POSITIVE_INFINITY,
+    elements: [],
+  };
+}
+
+function endlessHouseArts(): HouseArt[] {
+  return endlessSections.flatMap((section, index) =>
+    section.elements.flatMap((element) =>
+      element.kind === "house" ? [houseArt(buildHouse(index, element))] : [],
+    ),
+  );
 }
 
 function pickLevel(requested: number | undefined): number {

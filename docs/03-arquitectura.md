@@ -32,7 +32,7 @@ src/
 │   ├── stars.ts           Estrellas de un resultado
 │   ├── difficulty.ts      Ajustes de Fácil y Normal
 │   ├── progress.ts        Progreso: niveles abiertos, estrellas, campanas y récords
-│   ├── endless.ts         Elección de tramos del modo infinito
+│   ├── endless.ts         Modo infinito: elección de tramos, velocidad y recorrido
 │   └── levels/
 │       ├── types.ts       LevelDefinition y tipos de elementos
 │       └── validate.ts    Comprobaciones de los niveles
@@ -63,12 +63,13 @@ Reglas:
 Boot → Title ─┬─→ Name (solo la primera vez) → Map
               ├─→ Map → Level (+ Hud en paralelo) → Results → Map / Level
               ├─→ Settings
-              └─→ Endless (+ Hud) → Results
+              └─→ Endless → Level en modo infinito (+ Hud) → Results → Title / Level
 Level 8 completado → Ending → Map
 ```
 
 - **Hud** es una escena que corre encima de Level, para que el marcador no se mueva con la cámara. Lee el estado de la partida del `registry` de Phaser, que Level actualiza. Los toques para lanzar los recoge Level directamente, porque el Hud ya no tiene botón de lanzar.
 - **Pause** detiene Level y Hud y se superpone.
+- **Endless** es la pantalla de entrada al modo infinito (reglas, récord y trineo). La partida la juega la misma escena Level, que en vez de un nivel fijo pide tramos nuevos a `core/endless.ts` a medida que avanza y olvida lo que ya quedó atrás. Las casas de los tramos se dibujan todas al cargar la escena.
 
 ## Bucle y física
 

@@ -48,6 +48,25 @@ Cada nivel introduce **una sola cosa nueva** y repite las anteriores. La velocid
 - Hay regalos ilimitados, pero cada fallo corta la racha. La partida termina al perder los 3 corazones.
 - Se guarda el récord. El trineo dorado (D-09) se puede elegir aquí si se tienen las 8 campanas.
 
+Cómo está hecho (Fase 5):
+
+- Cada tramo mide 1700 px (unos 7,7 s a la velocidad de partida) y tiene **una casa al principio** y sus obstáculos en el hueco que queda hasta la casa del tramo siguiente. El catálogo está en `src/levels/endless.ts`:
+
+| Dificultad | Tramos                           | Qué tienen                                       |
+| ---------- | -------------------------------- | ------------------------------------------------ |
+| 1          | Nube, Estrellas altas, Galleta   | Nubes quietas, estrellas y galletas              |
+| 2          | Pájaros, Edificio, Humo, Bandada | Pájaros, edificios y chimeneas encendidas        |
+| 3          | Globos, Antena, Muñeco, Tormenta | Globos, antenas, muñecos de nieve y tormentas    |
+| 4          | Avión, Viento, Tormenta y muñeco | Aviones con aviso, viento y dos obstáculos       |
+| 5          | Dos aviones, Niebla, Ventisca    | Parejas de aviones, niebla y viento con tormenta |
+
+- **Velocidad:** empieza en 1,0 y sube un 5 % cada 30 s, hasta 1,6 (a los 5 minutos). Al subir aparece «¡Más rápido!». En Fácil todo va un 15 % más despacio, como en los niveles.
+- **Tramos:** al principio solo salen los de dificultad 1. Cada 30 s se permite uno más difícil, así que a los 2 minutos ya puede salir cualquiera. Los tramos de la dificultad más alta permitida salen más a menudo, y nunca se repite el mismo tramo dos veces seguidas.
+- **Corazones:** los de la dificultad elegida (3 en Normal y 5 en Fácil). Las galletas los recuperan. No hay regalos extra ni campanas, porque los regalos no se acaban.
+- **Línea de puntos:** como en los niveles 3 a 8, solo en Fácil.
+- **Escenario:** cada partida elige al azar uno de los 7 escenarios de los niveles (todos menos «Vuestro barrio»).
+- **Sin tramos imposibles:** un test comprueba cada tramo detrás de cualquier otro a la velocidad máxima, y tres partidas completas de 5 minutos a la velocidad de partida y a la máxima, con las mismas reglas que los 8 niveles (siempre hay hueco para pasar y todas las chimeneas se pueden acertar).
+
 ## Formato de un nivel
 
 Cada nivel es un archivo en `src/levels/` que exporta un objeto tipado. Las posiciones van en **píxeles de mundo** desde el inicio del nivel, y las alturas en píxeles desde arriba sobre los 720 de la pantalla lógica. El nivel termina cuando el trineo llega a `length`.

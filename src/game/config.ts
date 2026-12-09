@@ -2,6 +2,7 @@ import * as Phaser from "phaser";
 import { GAME_HEIGHT, GAME_WIDTH } from "../core/world";
 import { BootScene } from "./scenes/BootScene";
 import { EndingScene } from "./scenes/EndingScene";
+import { EndlessScene } from "./scenes/EndlessScene";
 import { HudScene } from "./scenes/HudScene";
 import { LevelScene } from "./scenes/LevelScene";
 import { MapScene } from "./scenes/MapScene";
@@ -40,6 +41,7 @@ export function createGameConfig(parent: HTMLElement): Phaser.Types.Core.GameCon
       ResultsScene,
       SettingsScene,
       EndingScene,
+      EndlessScene,
     ],
   };
 }

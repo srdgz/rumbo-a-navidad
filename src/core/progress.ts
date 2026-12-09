@@ -87,6 +87,37 @@ export function recordResult(save: SaveData, levelId: number, result: RunResult)
   };
 }
 
+export interface EndlessRecord {
+  readonly save: SaveData;
+  readonly newBest: boolean;
+  readonly bestScore: number;
+}
+
+export function recordEndless(save: SaveData, score: number): EndlessRecord {
+  const bestScore = Math.max(save.endlessBest, score);
+  return {
+    save: { ...save, endlessBest: bestScore },
+    newBest: score > save.endlessBest && save.endlessBest > 0,
+    bestScore,
+  };
+}
+
+export function endlessUnlocked(save: SaveData): boolean {
+  return isCompleted(save, FINAL_LEVEL);
+}
+
+export function goldenSleighUnlocked(save: SaveData): boolean {
+  return bellsFound(save) >= FINAL_LEVEL;
+}
+
+export function usesGoldenSleigh(save: SaveData): boolean {
+  return save.goldenSleigh && goldenSleighUnlocked(save);
+}
+
+export function withGoldenSleigh(save: SaveData, golden: boolean): SaveData {
+  return { ...save, goldenSleigh: golden && goldenSleighUnlocked(save) };
+}
+
 export function normalizeName(name: string): string {
   return name.replace(/\s+/g, " ").trim().slice(0, MAX_NAME_LENGTH);
 }

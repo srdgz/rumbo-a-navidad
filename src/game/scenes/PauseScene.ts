@@ -12,6 +12,7 @@ import { audio } from "../audio/AudioEngine";
 
 export interface PauseSceneData {
   readonly levelId: number;
+  readonly endless: boolean;
 }
 
 export class PauseScene extends Phaser.Scene {
@@ -19,7 +20,7 @@ export class PauseScene extends Phaser.Scene {
     super("pause");
   }
 
-  create({ levelId }: PauseSceneData): void {
+  create({ levelId, endless }: PauseSceneData): void {
     audio.duck(true);
     audio.sleighBells(false);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -39,14 +40,14 @@ export class PauseScene extends Phaser.Scene {
       publish({ scene: "level" });
     };
     const restart = () => {
-      const data: LevelSceneData = { levelId };
+      const data: LevelSceneData = { levelId, endless };
       this.scene.stop("hud");
       this.scene.start("level", data);
     };
     const toMap = () => {
       this.scene.stop("hud");
       this.scene.stop("level");
-      this.scene.start("map");
+      this.scene.start(endless ? "title" : "map");
     };
 
     new Button(this, cx, cy - 135, texts.pause.resume, resume, { width: 320, height: 74, fontSize: 32 });
@@ -56,7 +57,7 @@ export class PauseScene extends Phaser.Scene {
       kind: "secondary",
       fontSize: 26,
     });
-    new Button(this, cx + 150, cy - 40, texts.pause.map, toMap, {
+    new Button(this, cx + 150, cy - 40, endless ? texts.pause.exit : texts.pause.map, toMap, {
       width: 270,
       height: 64,
       kind: "secondary",

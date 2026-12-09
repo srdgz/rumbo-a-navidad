@@ -19,6 +19,7 @@ export class HudScene extends Phaser.Scene {
   private bell!: Phaser.GameObjects.Container;
   private hint: Phaser.GameObjects.Text | null = null;
   private shownScore = 0;
+  private endless = false;
 
   constructor() {
     super("hud");
@@ -27,6 +28,7 @@ export class HudScene extends Phaser.Scene {
   create(): void {
     this.shownScore = 0;
     this.hint = null;
+    this.endless = (this.registry.get(RegistryKeys.level) as LevelInfo | undefined)?.endless ?? false;
     const panel = this.add.graphics();
     panel.fillStyle(colors.skyTop, 0.55).fillRoundedRect(16, 14, 300, 112, 18);
     panel.fillStyle(colors.skyTop, 0.55).fillRoundedRect(SCORE_RIGHT - 210, 14, 230, 64, 18);
@@ -70,7 +72,11 @@ export class HudScene extends Phaser.Scene {
       drawHeart(this.hearts, 48 + i * 46, 46, 17, i < snapshot.hearts);
     }
     this.gifts.setText(texts.hud.gifts(snapshot.giftsLeft));
-    this.delivered.setText(texts.hud.delivered(snapshot.delivered, snapshot.minDelivered));
+    this.delivered.setText(
+      this.endless
+        ? texts.hud.deliveredEndless(snapshot.delivered)
+        : texts.hud.delivered(snapshot.delivered, snapshot.minDelivered),
+    );
     if (snapshot.bell && !this.bell.visible) {
       this.bell.setVisible(true);
       this.tweens.add({ targets: this.bell, scale: { from: 2.2, to: 1 }, duration: 500, ease: "Back.Out" });
@@ -96,7 +102,9 @@ export class HudScene extends Phaser.Scene {
 
   private showIntro(): void {
     const level = this.registry.get(RegistryKeys.level) as LevelInfo | undefined;
-    if (!level || level.tutorial) {
+    if (level?.endless) {
+      this.showHint(texts.hud.endless(level.best), 3000);
+    } else if (!level || level.tutorial) {
       this.showHint(this.inputKind() === "touch" ? texts.hints.touch : texts.hints.keyboard, 6000);
     } else {
       this.showHint(texts.hud.level(level.id, level.name), 3000);

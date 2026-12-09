@@ -63,4 +63,24 @@ export function confetti(scene: Phaser.Scene, x: number, y: number, count = 60):
   });
 }
 
+export function goldenTrail(
+  scene: Phaser.Scene,
+  target: Phaser.GameObjects.Container,
+): Phaser.GameObjects.Particles.ParticleEmitter {
+  return scene.add
+    .particles(0, 0, ItemKeys.sparkle, {
+      follow: target,
+      followOffset: { x: -48, y: 12 },
+      speedX: { min: -90, max: -30 },
+      speedY: { min: -30, max: 30 },
+      scale: { start: 0.55, end: 0 },
+      rotate: { min: 0, max: 180 },
+      lifespan: 700,
+      frequency: 45,
+      tint: [0xffd166, 0xffe9a8, 0xfff6d6],
+      blendMode: "ADD",
+    })
+    .setDepth(Depth.sleigh - 1);
+}
+
 export { CONFETTI };

@@ -3,6 +3,7 @@ import { single, strip, type ArtTexture } from "./svg";
 export const CharacterKeys = {
   santa: "art-santa",
   sleigh: "art-sleigh",
+  sleighGold: "art-sleigh-gold",
   sack: "art-sack",
   reindeer: "art-reindeer",
 } as const;
@@ -85,29 +86,53 @@ export function santaTexture(): ArtTexture {
   ]);
 }
 
-export function sleighTexture(): ArtTexture {
+interface SleighPalette {
+  readonly key: string;
+  readonly top: string;
+  readonly bottom: string;
+  readonly trim: string;
+  readonly trimDark: string;
+}
+
+const RED_SLEIGH: SleighPalette = {
+  key: CharacterKeys.sleigh,
+  top: "#e04848",
+  bottom: RED_DARK,
+  trim: GOLD,
+  trimDark: GOLD_DARK,
+};
+
+const GOLD_SLEIGH: SleighPalette = {
+  key: CharacterKeys.sleighGold,
+  top: "#ffe08a",
+  bottom: "#d49a2a",
+  trim: "#c62f36",
+  trimDark: "#8f1f27",
+};
+
+export function sleighTexture({ key, top, bottom, trim, trimDark }: SleighPalette = RED_SLEIGH): ArtTexture {
   return single(
-    CharacterKeys.sleigh,
+    key,
     SLEIGH.width,
     SLEIGH.height,
     `<defs>
       <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#e04848"/><stop offset="1" stop-color="${RED_DARK}"/>
+        <stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/>
       </linearGradient>
     </defs>
-    <path d="M20 74 L98 74 Q118 74 118 60 Q118 52 110 52" fill="none" stroke="${GOLD}" stroke-width="5" stroke-linecap="round"/>
-    <path d="M6 74 Q2 74 4 70" fill="none" stroke="${GOLD}" stroke-width="5" stroke-linecap="round"/>
-    <path d="M6 74 L20 74" stroke="${GOLD}" stroke-width="5"/>
-    <rect x="28" y="60" width="5" height="14" fill="${GOLD_DARK}"/>
-    <rect x="84" y="60" width="5" height="14" fill="${GOLD_DARK}"/>
+    <path d="M20 74 L98 74 Q118 74 118 60 Q118 52 110 52" fill="none" stroke="${trim}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M6 74 Q2 74 4 70" fill="none" stroke="${trim}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M6 74 L20 74" stroke="${trim}" stroke-width="5"/>
+    <rect x="28" y="60" width="5" height="14" fill="${trimDark}"/>
+    <rect x="84" y="60" width="5" height="14" fill="${trimDark}"/>
     <path d="M14 20 Q4 20 6 32 L14 58 Q17 66 26 66 L92 66 Q106 66 110 54 L114 44 Q116 36 108 36 Q100 36 96 44 L92 48 L38 48 L34 24 Q32 16 22 17 Z" fill="url(#body)"/>
-    <path d="M14 20 Q6 21 7 30" fill="none" stroke="${GOLD}" stroke-width="4" stroke-linecap="round"/>
-    <path d="M12 52 Q60 60 108 50" fill="none" stroke="${GOLD}" stroke-width="3.5"/>
-    <path d="M38 48 L92 48" stroke="${GOLD}" stroke-width="3"/>
-    <circle cx="108" cy="40" r="4" fill="${GOLD}"/>
-    <path d="M30 58 Q36 54 42 58 Q36 62 30 58 Z" fill="${GOLD}"/>
-    <path d="M70 58 Q76 54 82 58 Q76 62 70 58 Z" fill="${GOLD}"/>
-    <circle cx="56" cy="58" r="3" fill="${GOLD}"/>`,
+    <path d="M14 20 Q6 21 7 30" fill="none" stroke="${trim}" stroke-width="4" stroke-linecap="round"/>
+    <path d="M12 52 Q60 60 108 50" fill="none" stroke="${trim}" stroke-width="3.5"/>
+    <path d="M38 48 L92 48" stroke="${trim}" stroke-width="3"/>
+    <circle cx="108" cy="40" r="4" fill="${trim}"/>
+    <path d="M30 58 Q36 54 42 58 Q36 62 30 58 Z" fill="${trim}"/>
+    <path d="M70 58 Q76 54 82 58 Q76 62 70 58 Z" fill="${trim}"/>
+    <circle cx="56" cy="58" r="3" fill="${trim}"/>`,
   );
 }
 
@@ -196,5 +221,5 @@ export function reindeerTexture(): ArtTexture {
 }
 
 export function characterTextures(): ArtTexture[] {
-  return [santaTexture(), sleighTexture(), sackTexture(), reindeerTexture()];
+  return [santaTexture(), sleighTexture(), sleighTexture(GOLD_SLEIGH), sackTexture(), reindeerTexture()];
 }
