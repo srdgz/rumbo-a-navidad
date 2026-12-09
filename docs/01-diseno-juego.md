@@ -108,9 +108,12 @@ Al chocar: se pierde un corazón, suena un «bonk», el trineo parpadea 1,5 s si
 | Mapa de niveles | Camino nevado con los 8 niveles, sus estrellas y su campana                                 |
 | Nivel           | Juego con marcador: corazones, regalos que quedan, entregados / objetivo, puntos y pausa    |
 | Pausa           | Seguir, Reiniciar, Ir al mapa, música y efectos                                             |
+| Modo infinito   | Reglas, récord, elegir trineo rojo o dorado (el dorado, con las 8 campanas) y «¡A volar!»   |
 | Resultados      | Estrellas animadas una a una, puntos, récord, «Siguiente», «Otra vez» y «Mapa»              |
 | Ajustes         | Dificultad, volumen de música y efectos, cambiar nombre, borrar progreso (con confirmación) |
 | Final           | Tras el nivel 8: Santa vuelve al Polo Norte con un mensaje para la jugadora                 |
+
+En el modo infinito, los resultados muestran el tiempo de vuelo, los regalos entregados, los puntos y el récord, con «Otra vez» y «Salir» (a la portada). En la pausa, «Ir al mapa» se cambia por «Salir».
 
 ## Ayudas para aprender
 
