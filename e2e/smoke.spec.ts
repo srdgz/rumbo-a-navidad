@@ -3,6 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 const GAME_WIDTH = 1280;
 const GAME_HEIGHT = 720;
 const THROW_BUTTON = { x: 1170, y: 380 };
+const PAUSE_BUTTON = { x: GAME_WIDTH - 52, y: 46 };
+const SAVE_KEY = "rumbo-a-navidad";
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -14,8 +16,12 @@ function collectErrors(page: Page): string[] {
 }
 
 async function openLevel(page: Page): Promise<void> {
-  await page.goto("/");
+  await page.goto("/?nivel=1");
   await expect(page.locator("body")).toHaveAttribute("data-scene", "level");
+}
+
+async function expectScene(page: Page, scene: string): Promise<void> {
+  await expect(page.locator("body")).toHaveAttribute("data-scene", scene);
 }
 
 async function throwUntilAGiftLeaves(page: Page, throwOnce: () => Promise<void>): Promise<void> {
@@ -30,6 +36,69 @@ async function gamePoint(page: Page, x: number, y: number): Promise<{ x: number;
   if (!box) throw new Error("Missing canvas");
   return { x: box.x + (x / GAME_WIDTH) * box.width, y: box.y + (y / GAME_HEIGHT) * box.height };
 }
+
+test("the menus lead from the title to level 1", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/");
+  await expectScene(page, "title");
+
+  await page.keyboard.press("Enter");
+  await expectScene(page, "name");
+  const input = page.getByRole("textbox");
+  await input.fill("Prueba");
+  await input.press("Enter");
+
+  await expectScene(page, "map");
+  await expect(page.locator("body")).toHaveAttribute("data-unlocked", "1");
+  await page.keyboard.press("Enter");
+  await expectScene(page, "level");
+  await expect(page.locator("body")).toHaveAttribute("data-level", "1");
+  expect(errors).toEqual([]);
+});
+
+test("the name and the progress survive a reload", async ({ page }) => {
+  await page.goto("/");
+  await expectScene(page, "title");
+  await page.evaluate((key) => {
+    const levels = { 1: { stars: 2, bestScore: 900, bell: true } };
+    const save = {
+      version: 1,
+      playerName: "Prueba",
+      difficulty: "facil",
+      levels,
+      endlessBest: 0,
+      goldenSleigh: false,
+      audio: { music: 7, sfx: 8 },
+    };
+    localStorage.setItem(key, JSON.stringify(save));
+  }, SAVE_KEY);
+
+  await page.reload();
+  await expectScene(page, "title");
+  await page.keyboard.press("Enter");
+  await expectScene(page, "map");
+  await expect(page.locator("body")).toHaveAttribute("data-unlocked", "2");
+  await expect(page.locator("body")).toHaveAttribute("data-total-stars", "2");
+
+  await page.keyboard.press("Enter");
+  await expectScene(page, "level");
+  await expect(page.locator("body")).toHaveAttribute("data-level", "2");
+  await expect(page.locator("body")).toHaveAttribute("data-hearts", "5");
+});
+
+test("the level pauses and resumes", async ({ page, isMobile }) => {
+  await openLevel(page);
+  if (isMobile) {
+    const point = await gamePoint(page, PAUSE_BUTTON.x, PAUSE_BUTTON.y);
+    await page.touchscreen.tap(point.x, point.y);
+  } else {
+    await page.keyboard.press("p");
+  }
+  await expectScene(page, "pause");
+
+  await page.keyboard.press("Escape");
+  await expectScene(page, "level");
+});
 
 test("the game boots into level 1 without errors", async ({ page }) => {
   const errors = collectErrors(page);

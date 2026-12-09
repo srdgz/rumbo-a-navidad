@@ -1,15 +1,20 @@
 import * as Phaser from "phaser";
+import { FINAL_LEVEL, type RecordOutcome } from "../../core/progress";
 import type { RunResult } from "../../core/run";
 import { GAME_HEIGHT, GAME_WIDTH } from "../../core/world";
 import { publish } from "../../platform/testHooks";
 import { texts } from "../../texts";
-import type { LevelSceneData } from "./LevelScene";
+import { getSave } from "../save";
 import { colors, textStyle } from "../style";
+import { Button, drawPanel } from "../ui/Button";
+import { starIcon } from "../ui/icons";
+import type { LevelSceneData } from "./LevelScene";
 
 export interface ResultsSceneData {
   readonly levelId: number;
   readonly nextLevelId: number | null;
   readonly result: RunResult;
+  readonly record: RecordOutcome;
 }
 
 const KEY_DELAY_MS = 700;
@@ -19,16 +24,14 @@ export class ResultsScene extends Phaser.Scene {
     super("results");
   }
 
-  create({ levelId, nextLevelId, result }: ResultsSceneData): void {
+  create({ levelId, nextLevelId, result, record }: ResultsSceneData): void {
     const cx = GAME_WIDTH / 2;
     const cy = GAME_HEIGHT / 2;
     this.add.rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, colors.skyTop, 0.6);
-    const panel = this.add.graphics();
-    panel.fillStyle(0x15284d, 0.96).fillRoundedRect(cx - 330, cy - 230, 660, 460, 28);
-    panel.lineStyle(4, colors.gold, 0.9).strokeRoundedRect(cx - 330, cy - 230, 660, 460, 28);
+    drawPanel(this, cx, cy, 860, 520);
 
-    this.add.text(cx, cy - 175, title(result), textStyle(40, "#ffd166")).setOrigin(0.5);
-    this.drawStars(cx, cy - 85, result.stars);
+    this.add.text(cx, cy - 205, title(result), textStyle(40, "#ffd166")).setOrigin(0.5);
+    this.drawStars(cx, cy - 115, result.stars);
 
     const lines = [texts.results.delivered(result.delivered, result.targetChimneys)];
     if (!result.completed && !result.outOfHearts) {
@@ -38,26 +41,64 @@ export class ResultsScene extends Phaser.Scene {
     lines.push(texts.results.score(result.score));
     if (result.bell) lines.push(texts.results.bell);
     this.add
-      .text(cx, cy + 45, lines.join("\n"), { ...textStyle(24), align: "center", lineSpacing: 8 })
+      .text(cx, cy + 15, lines.join("\n"), { ...textStyle(24), align: "center", lineSpacing: 8 })
       .setOrigin(0.5);
 
-    const play = (id: number) => () => {
-      const data: LevelSceneData = { levelId: id };
+    if (record.newBest) {
+      const best = this.add
+        .text(cx, cy + 112, texts.results.newBest, textStyle(30, "#ffd166"))
+        .setOrigin(0.5);
+      this.tweens.add({ targets: best, scale: 1.12, duration: 450, yoyo: true, repeat: -1 });
+    } else if (record.bestScore > 0) {
+      this.add
+        .text(cx, cy + 112, texts.results.best(record.bestScore), textStyle(24, "#9fe3ff"))
+        .setOrigin(0.5);
+    }
+
+    const leave = (key: string, data?: object) => {
+      this.scene.stop("hud");
+      this.scene.stop("level");
+      this.scene.start(key, data);
+    };
+    const again = () => {
+      const data: LevelSceneData = { levelId };
+      this.scene.stop("hud");
       this.scene.start("level", data);
     };
-    const again = play(levelId);
-    const next = result.completed && nextLevelId !== null ? play(nextLevelId) : null;
+    const toMap = () => {
+      leave("map");
+    };
+    const finale = result.completed && levelId === FINAL_LEVEL;
+    const next = !result.completed
+      ? null
+      : finale
+        ? () => {
+            leave("ending");
+          }
+        : nextLevelId !== null
+          ? () => {
+              const data: LevelSceneData = { levelId: nextLevelId };
+              this.scene.stop("hud");
+              this.scene.start("level", data);
+            }
+          : null;
+
+    const y = cy + 190;
     if (next) {
-      this.makeButton(cx - 150, cy + 175, texts.results.again, again, false);
-      this.makeButton(cx + 150, cy + 175, texts.results.next, next, true);
+      new Button(this, cx - 270, y, texts.results.map, toMap, { width: 220, kind: "secondary" });
+      new Button(this, cx, y, texts.results.again, again, { width: 240, kind: "secondary" });
+      new Button(this, cx + 270, y, texts.results.next, next, { width: 240 });
     } else {
-      this.makeButton(cx, cy + 175, texts.results.again, again, true);
+      new Button(this, cx - 140, y, texts.results.map, toMap, { width: 240, kind: "secondary" });
+      new Button(this, cx + 140, y, texts.results.again, again, { width: 240 });
     }
+
     this.time.delayedCall(KEY_DELAY_MS, () => {
       const keyboard = this.input.keyboard;
       const main = next ?? again;
       keyboard?.once("keydown-ENTER", main);
       keyboard?.once("keydown-SPACE", main);
+      keyboard?.once("keydown-ESC", toMap);
     });
 
     publish({ scene: "results", completed: result.completed, stars: result.stars });
@@ -66,25 +107,19 @@ export class ResultsScene extends Phaser.Scene {
   private drawStars(cx: number, y: number, stars: number): void {
     for (let i = 0; i < 3; i += 1) {
       const x = cx + (i - 1) * 110;
-      this.add.star(x, y, 5, 22, 48, 0x2c3e66).setStrokeStyle(3, 0x4a5f8f);
+      starIcon(this, x, y, 48, false);
       if (i >= stars) continue;
-      const star = this.add.star(x, y, 5, 22, 48, colors.gold).setScale(0);
+      const star = starIcon(this, x, y, 48, true).setScale(0);
       this.tweens.add({ targets: star, scale: 1, delay: 300 + i * 350, duration: 400, ease: "Back.Out" });
     }
-  }
-
-  private makeButton(x: number, y: number, label: string, onClick: () => void, primary: boolean): void {
-    const background = this.add
-      .rectangle(x, y, 260, 70, primary ? colors.red : 0x2c3e66)
-      .setStrokeStyle(4, colors.gold)
-      .setInteractive({ useHandCursor: true });
-    this.add.text(x, y, label, textStyle(30)).setOrigin(0.5);
-    background.on("pointerdown", onClick);
   }
 }
 
 function title(result: RunResult): string {
-  if (result.completed) return texts.results.completed;
+  if (result.completed) {
+    const name = getSave().playerName;
+    return name ? texts.results.completedFor(name) : texts.results.completed;
+  }
   if (result.outOfHearts) return texts.results.tired;
   return texts.results.almost;
 }
