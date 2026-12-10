@@ -16,7 +16,7 @@ export function createGameConfig(parent: HTMLElement): Phaser.Types.Core.GameCon
   return {
     type: Phaser.AUTO,
     parent,
-    backgroundColor: "#0b1d3a",
+    backgroundColor: "#0f2257",
     banner: false,
     scale: {
       mode: Phaser.Scale.FIT,

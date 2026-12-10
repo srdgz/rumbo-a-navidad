@@ -1,8 +1,9 @@
 :root {
   color-scheme: dark;
-  --night: #0b1d3a;
-  --snow: #f4f7fb;
-  --gold: #ffd166;
+  --night: #0f2257;
+  --snow: #fff6e9;
+  --gold: #ffd54a;
+  --ink: #3b2250;
 }
 
 * {
@@ -21,7 +22,7 @@ body {
 body {
   position: fixed;
   inset: 0;
-  font-family: system-ui, sans-serif;
+  font-family: Fredoka, system-ui, sans-serif;
   color: var(--snow);
   user-select: none;
   -webkit-user-select: none;
@@ -70,6 +71,9 @@ body {
   height: 6.5rem;
   border: 0.4rem solid var(--gold);
   border-radius: 0.8rem;
+  box-shadow:
+    0 0 0 0.3rem var(--ink),
+    inset 0 0 0 0.3rem var(--ink);
   animation: rotate-hint 2.4s ease-in-out infinite;
 }
 

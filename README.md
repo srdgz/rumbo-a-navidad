@@ -48,7 +48,7 @@ npm run dev
 | `npm test`                                              | Tests de la lógica del juego (Vitest)                                     |
 | `npm run e2e:install`                                   | Descarga Chromium y WebKit para las pruebas de navegador                  |
 | `npm run e2e`                                           | Prueba de humo en escritorio, tablet Android e iPad emulados (Playwright) |
-| `npm run icons`                                         | Vuelve a dibujar los iconos de la app en `public/icons`                   |
+| `npm run icons`                                         | Vuelve a dibujar los iconos de la app y el `favicon.ico` en `public`      |
 | `npm run lint` · `npm run typecheck` · `npm run format` | Calidad del código                                                        |
 
 Para empezar en un nivel concreto, añade `?nivel=N` a la dirección. En desarrollo hay atajos de teclado para cambiar de nivel, saltar a la meta y ver las cajas de choque: están en [02 · Niveles](docs/02-niveles.md#atajos-de-desarrollo).

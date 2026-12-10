@@ -49,7 +49,7 @@ src/
 │   ├── device.ts          Táctil o teclado y orientación
 │   └── install.ts         Aviso de instalación de Chrome, iPad y app ya instalada
 ├── texts.ts       Todos los textos del juego
-public/icons/      Iconos de la app, dibujados por scripts/make-icons.ts
+public/            Iconos de la app y favicon.ico, dibujados por scripts/make-icons.ts
 └── main.ts        Configuración de Phaser y arranque
 ```
 
