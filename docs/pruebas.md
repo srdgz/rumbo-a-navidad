@@ -55,3 +55,16 @@ Después de las fases 1, 2 y 4, la jugadora prueba el juego y se apunta aquí lo
 | En modo avión se abre y se juega un nivel entero               |         |      |       |
 | El progreso sigue ahí al cerrar y volver a abrir               |         |      |       |
 | Tras publicar un cambio, se estrena al abrir el juego otra vez |         |      |       |
+
+## Fase 7 · Estilo caramelo
+
+| Nivel | Fecha | Dispositivo | Dificultad | Intentos | Estrellas | Campana | ¿Le gusta el estilo nuevo? | Notas |
+| ----- | ----- | ----------- | ---------- | -------- | --------- | ------- | -------------------------- | ----- |
+| 1     |       |             | Normal     |          |           |         |                            |       |
+| 2     |       |             | Normal     |          |           |         |                            |       |
+| 3     |       |             | Normal     |          |           |         |                            |       |
+| 4     |       |             | Normal     |          |           |         |                            |       |
+| 5     |       |             | Normal     |          |           |         |                            |       |
+| 6     |       |             | Normal     |          |           |         |                            |       |
+| 7     |       |             | Normal     |          |           |         |                            |       |
+| 8     |       |             | Normal     |          |           |         |                            |       |

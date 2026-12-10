@@ -151,6 +151,16 @@ En vez de descargar grabaciones, los villancicos («Noche de paz» y «Jingle Be
 
 Se quita el botón rojo de lanzar. Un toque corto en cualquier parte de la pantalla lanza el regalo, y arrastrar el dedo en cualquier parte mueve el trineo. Así la pantalla queda más limpia y no hay que buscar el botón con la vista mientras se apunta.
 
-## Preguntas abiertas
+### D-24 · Estilo «caramelo» con cielo de noche azul — Aprobada (10/12/2026)
 
-Ninguna.
+Se redibuja todo el arte con un aire de juego infantil de colores vivos, como Avatar World, pero con dibujos propios: no se copia ningún personaje ni recurso de ese juego.
+
+- **Contorno grueso morado oscuro** (`#3b2250`) en todos los dibujos y textos, en lugar de formas sin contorno.
+- **Colores caramelo:** rosa, menta, lila, amarillo y melocotón, con una sola sombra más oscura por color y un brillo blanco en las formas redondas.
+- **Personajes cabezones:** Santa, los renos y los obstáculos con cara tienen la cabeza grande, ojos con brillo y mejillas sonrosadas.
+- **Cielo de noche azul**, más luminoso que el actual, con colinas azules. Se eligió frente a un atardecer lila porque se parece más a Nochebuena y los colores resaltan más.
+- **Interfaz gordita:** botones con relieve y brillo, paneles azules con borde morado, marcador en píldoras color crema, y títulos, botones y números en Titan One.
+- **Textos largos en Fredoka** (SIL OFL, de Google Fonts): redondeada y fácil de leer. Titan One es demasiado gruesa para frases largas.
+- **Lo que no cambia:** reglas, niveles, tamaños de choque, controles, sonidos y estructura del código. Solo cambian los dibujos y los colores.
+
+Las maquetas aprobadas están en [04 · Arte y sonido](04-arte-sonido.md#estilo-caramelo-fase-7).
