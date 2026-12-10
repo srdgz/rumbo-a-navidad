@@ -1,6 +1,6 @@
 import type * as Phaser from "phaser";
 import { AUDIO_STEPS } from "../../core/progress";
-import { colors, textStyle } from "../style";
+import { candy, textStyle } from "../style";
 import { Button } from "./Button";
 
 const BAR_WIDTH = 14;
@@ -71,8 +71,10 @@ export class VolumeControl {
     g.clear();
     for (let i = 0; i < AUDIO_STEPS; i += 1) {
       const height = 14 + i * 2.6;
-      g.fillStyle(i < this.value ? colors.gold : 0x2c3e66);
-      g.fillRoundedRect(i * (BAR_WIDTH + BAR_GAP), 20 - height, BAR_WIDTH, height, 3);
+      const left = i * (BAR_WIDTH + BAR_GAP);
+      g.fillStyle(i < this.value ? candy.yellow : candy.empty);
+      g.fillRoundedRect(left, 20 - height, BAR_WIDTH, height, 5);
+      g.lineStyle(3, candy.ink).strokeRoundedRect(left, 20 - height, BAR_WIDTH, height, 5);
     }
   }
 }

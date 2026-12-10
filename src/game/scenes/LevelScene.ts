@@ -47,7 +47,7 @@ import { TowerView } from "../entities/TowerView";
 import { WindView } from "../entities/WindView";
 import { LevelEvents, RegistryKeys, type Hint, type LevelInfo } from "../events";
 import { getSave, updateSave } from "../save";
-import { colors, Depth, textStyle, themes } from "../style";
+import { Depth, textColors, themes, candy, titleStyle } from "../style";
 import { Backdrop } from "../systems/Backdrop";
 import { DevTools } from "../systems/DevTools";
 import { FogLayer } from "../systems/FogLayer";
@@ -107,6 +107,8 @@ const ENDLESS_THEMES: readonly Theme[] = [
   "montana",
   "tormenta",
 ];
+
+const LAUNCH_WALL = 0x8f86c4;
 
 export class LevelScene extends Phaser.Scene {
   private level!: LevelDefinition;
@@ -391,7 +393,7 @@ export class LevelScene extends Phaser.Scene {
     this.lastThrowMs = this.simMs;
     this.slowUntilMs = 0;
     if (!this.run.throwGift()) {
-      popText(this, this.sleighX(), this.sleighY - 60, texts.popups.empty, "#f4f7fb", 24);
+      popText(this, this.sleighX(), this.sleighY - 60, texts.popups.empty, textColors.cream, 24);
       return;
     }
     audio.play("throw");
@@ -421,7 +423,7 @@ export class LevelScene extends Phaser.Scene {
       gift.view.splat();
       snowPuff(this, outcome.x, outcome.y, 6);
       audio.play("miss");
-      popText(this, outcome.x, outcome.y - 30, texts.popups.miss, "#f4f7fb", 22);
+      popText(this, outcome.x, outcome.y - 30, texts.popups.miss, textColors.cream, 22);
       this.publishState();
       if (this.tutorial && !this.earlyShown) {
         this.earlyShown = true;
@@ -444,15 +446,15 @@ export class LevelScene extends Phaser.Scene {
         const label = delivery.perfect
           ? `${texts.popups.perfect} +${delivery.points}${multiplier}`
           : `+${delivery.points}${multiplier}`;
-        popText(this, x, y, label, "#ffd166", delivery.perfect ? 34 : 30);
+        popText(this, x, y, label, textColors.yellow, delivery.perfect ? 34 : 30);
         if (delivery.special) {
-          popText(this, x, y - 70, texts.popups.special, "#ffd166", 40);
+          popText(this, x, y - 70, texts.popups.special, textColors.yellow, 40);
           this.cameras.main.flash(400, 255, 209, 102);
         }
         break;
       }
       case "repeat":
-        popText(this, x, y, texts.popups.repeat, "#f4f7fb", 24);
+        popText(this, x, y, texts.popups.repeat, textColors.cream, 24);
         break;
       case "burned":
         popText(this, x, y, `${texts.popups.burned} ${delivery.points}`, "#ff8c42", 28);
@@ -495,16 +497,16 @@ export class LevelScene extends Phaser.Scene {
     const y = element.y - 30;
     switch (result.type) {
       case "star":
-        popText(this, x, y, `+${result.points}`, "#ffd166", 22);
+        popText(this, x, y, `+${result.points}`, textColors.yellow, 22);
         break;
       case "cookie":
         popText(this, x, y, result.healed ? texts.popups.cookie : texts.popups.cookieFull, "#ff8fa3", 26);
         break;
       case "giftbox":
-        popText(this, x, y, texts.popups.giftbox, "#9fe3ff", 26);
+        popText(this, x, y, texts.popups.giftbox, textColors.mint, 26);
         break;
       case "bell":
-        popText(this, x, y, texts.popups.bell, "#ffd166", 36);
+        popText(this, x, y, texts.popups.bell, textColors.yellow, 36);
         this.cameras.main.flash(250, 255, 209, 102);
         publish({ bell: true });
         break;
@@ -612,7 +614,7 @@ export class LevelScene extends Phaser.Scene {
     const faster = scrollSpeed(this.difficulty, endlessSpeed(this.flightSeconds));
     if (faster <= this.fullSpeed) return;
     this.fullSpeed = faster;
-    popText(this, this.sleighX() + 60, this.sleighY - 80, texts.endless.faster, "#9fe3ff", 30);
+    popText(this, this.sleighX() + 60, this.sleighY - 80, texts.endless.faster, textColors.mint, 30);
   }
 
   private extendCourse(): void {
@@ -757,18 +759,26 @@ export class LevelScene extends Phaser.Scene {
     const left = 150;
     const width = 340;
     const top = TAKEOFF_Y + 30;
-    g.fillStyle(colors.wall).fillRect(left, top, width, 700 - top);
-    g.fillStyle(colors.snow).fillRoundedRect(left - 10, top - 10, width + 20, 18, 8);
-    g.fillStyle(colors.windowDark);
-    for (let x = left + 30; x < left + width - 40; x += 70) g.fillRect(x, top + 40, 30, 36);
+    g.fillStyle(LAUNCH_WALL).fillRect(left, top, width, 700 - top);
+    g.lineStyle(5, candy.ink).strokeRect(left, top, width, 700 - top);
+    g.fillStyle(candy.cream).fillRoundedRect(left - 10, top - 10, width + 20, 18, 9);
+    g.lineStyle(4, candy.ink).strokeRoundedRect(left - 10, top - 10, width + 20, 18, 9);
+    for (let x = left + 30; x < left + width - 40; x += 70) {
+      g.fillStyle(candy.empty).fillRoundedRect(x, top + 40, 30, 36, 4);
+      g.lineStyle(4, candy.ink).strokeRoundedRect(x, top + 40, 30, 36, 4);
+    }
   }
 
   private drawFinish(): void {
     const x = this.level.length;
     const g = this.add.graphics().setDepth(Depth.houses);
-    g.fillStyle(0xd9c08f).fillRect(x, 250, 8, 450);
-    g.fillStyle(colors.red).fillTriangle(x + 8, 250, x + 8, 320, x + 110, 285);
-    this.add.text(x + 14, 272, "Meta", textStyle(22)).setDepth(Depth.houses);
+    g.fillStyle(candy.cream).fillRect(x, 250, 8, 450);
+    g.lineStyle(3, candy.ink).strokeRect(x, 250, 8, 450);
+    g.fillStyle(candy.pink).fillTriangle(x + 8, 250, x + 8, 320, x + 110, 285);
+    g.lineStyle(4, candy.ink).strokeTriangle(x + 8, 250, x + 8, 320, x + 110, 285);
+    g.fillStyle(candy.yellow).fillCircle(x + 4, 246, 8);
+    g.lineStyle(3, candy.ink).strokeCircle(x + 4, 246, 8);
+    this.add.text(x + 14, 272, "Meta", titleStyle(20)).setDepth(Depth.houses);
   }
 }
 

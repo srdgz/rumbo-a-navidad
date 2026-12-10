@@ -1,21 +1,22 @@
 import type * as Phaser from "phaser";
 import { isStandalone } from "../../platform/install";
-import { colors, Depth } from "../style";
+import { candy, Depth } from "../style";
 
 const RADIUS = 30;
 const ARM = 9;
 
 export function addFullscreenButton(scene: Phaser.Scene, x: number, y: number): void {
   if (!scene.scale.fullscreen.available || isStandalone()) return;
+  scene.add.circle(x, y + 5, RADIUS, candy.ink).setDepth(Depth.popups);
   const circle = scene.add
-    .circle(x, y, RADIUS, colors.skyTop, 0.7)
-    .setStrokeStyle(3, colors.gold)
+    .circle(x, y, RADIUS, candy.cream)
+    .setStrokeStyle(5, candy.ink)
     .setInteractive({ useHandCursor: true })
     .setDepth(Depth.popups);
   const icon = scene.add.graphics().setDepth(Depth.popups);
   const draw = () => {
     const inward = scene.scale.isFullscreen ? -1 : 1;
-    icon.clear().lineStyle(4, colors.snow);
+    icon.clear().lineStyle(5, candy.ink);
     for (const [sx, sy] of [
       [-1, -1],
       [1, -1],

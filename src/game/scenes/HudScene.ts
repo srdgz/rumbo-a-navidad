@@ -3,16 +3,21 @@ import type { RunSnapshot } from "../../core/run";
 import { GAME_WIDTH } from "../../core/world";
 import { texts } from "../../texts";
 import { LevelEvents, RegistryKeys, type Hint, type LevelInfo } from "../events";
-import { colors, textStyle } from "../style";
+import { candy, pillStyle, textStyle } from "../style";
 import type { InputKind } from "../systems/SleighControl";
-import { bellIcon, drawGiftIcon, drawHeart } from "../ui/icons";
+import { drawPill, roundButton } from "../ui/Button";
+import { bellIcon, giftIcon, heartIcon, heartTexture } from "../ui/icons";
 
 const PAUSE = { x: GAME_WIDTH - 52, y: 46, radius: 32 };
-const SCORE_RIGHT = GAME_WIDTH - 112;
+const SCORE_RIGHT = GAME_WIDTH - 118;
+const HEART_GAP = 50;
+const HEART_SIZE = 40;
+const LEFT = 18;
 const HINT_Y = 200;
 
 export class HudScene extends Phaser.Scene {
-  private hearts!: Phaser.GameObjects.Graphics;
+  private heartPill!: Phaser.GameObjects.Graphics;
+  private hearts: Phaser.GameObjects.Image[] = [];
   private gifts!: Phaser.GameObjects.Text;
   private delivered!: Phaser.GameObjects.Text;
   private score!: Phaser.GameObjects.Text;
@@ -29,16 +34,15 @@ export class HudScene extends Phaser.Scene {
     this.shownScore = 0;
     this.hint = null;
     this.endless = (this.registry.get(RegistryKeys.level) as LevelInfo | undefined)?.endless ?? false;
-    const panel = this.add.graphics();
-    panel.fillStyle(colors.skyTop, 0.55).fillRoundedRect(16, 14, 300, 112, 18);
-    panel.fillStyle(colors.skyTop, 0.55).fillRoundedRect(SCORE_RIGHT - 210, 14, 230, 64, 18);
-
-    this.hearts = this.add.graphics();
-    drawGiftIcon(this.add.graphics(), 52, 98, 1);
-    this.gifts = this.add.text(78, 98, "", textStyle(28)).setOrigin(0, 0.5);
-    this.delivered = this.add.text(168, 98, "", textStyle(22, "#ffd166")).setOrigin(0, 0.5);
-    this.score = this.add.text(SCORE_RIGHT, 46, "0", textStyle(34)).setOrigin(1, 0.5);
-    this.bell = bellIcon(this, SCORE_RIGHT - 180, 46, 15, true).setVisible(false);
+    this.hearts = [];
+    this.heartPill = this.add.graphics();
+    drawPill(this.add.graphics(), LEFT, 82, 330, 50);
+    drawPill(this.add.graphics(), SCORE_RIGHT - 186, 18, 212, 56);
+    giftIcon(this, LEFT + 34, 106, 40);
+    this.gifts = this.add.text(LEFT + 60, 106, "", pillStyle(24)).setOrigin(0, 0.5);
+    this.delivered = this.add.text(LEFT + 132, 106, "", pillStyle(22, false)).setOrigin(0, 0.5);
+    this.score = this.add.text(SCORE_RIGHT, 45, "0", pillStyle(32)).setOrigin(1, 0.5);
+    this.bell = bellIcon(this, SCORE_RIGHT - 150, 45, 13, true).setVisible(false);
 
     this.createPauseButton();
     this.showIntro();
@@ -67,10 +71,8 @@ export class HudScene extends Phaser.Scene {
   }
 
   private renderSnapshot(snapshot: RunSnapshot): void {
-    this.hearts.clear();
-    for (let i = 0; i < snapshot.maxHearts; i += 1) {
-      drawHeart(this.hearts, 48 + i * 46, 46, 17, i < snapshot.hearts);
-    }
+    if (this.hearts.length !== snapshot.maxHearts) this.layoutHearts(snapshot.maxHearts);
+    this.hearts.forEach((heart, i) => heart.setTexture(heartTexture(i < snapshot.hearts)));
     this.gifts.setText(texts.hud.gifts(snapshot.giftsLeft));
     this.delivered.setText(
       this.endless
@@ -88,13 +90,20 @@ export class HudScene extends Phaser.Scene {
     }
   }
 
+  private layoutHearts(count: number): void {
+    for (const heart of this.hearts) heart.destroy();
+    this.heartPill.clear();
+    drawPill(this.heartPill, LEFT, 16, 30 + count * HEART_GAP, 56);
+    this.hearts = Array.from({ length: count }, (_, i) =>
+      heartIcon(this, LEFT + 40 + i * HEART_GAP, 44, HEART_SIZE, true),
+    );
+  }
+
   private createPauseButton(): void {
-    const circle = this.add
-      .circle(PAUSE.x, PAUSE.y, PAUSE.radius, colors.skyTop, 0.7)
-      .setStrokeStyle(3, colors.gold)
-      .setInteractive({ useHandCursor: true });
-    this.add.rectangle(PAUSE.x - 8, PAUSE.y, 8, 26, colors.snow);
-    this.add.rectangle(PAUSE.x + 8, PAUSE.y, 8, 26, colors.snow);
+    const circle = roundButton(this, PAUSE.x, PAUSE.y, PAUSE.radius, candy.pink);
+    for (const dx of [-8, 8]) {
+      this.add.rectangle(PAUSE.x + dx, PAUSE.y, 9, 26, candy.cream).setStrokeStyle(3, candy.ink);
+    }
     circle.on("pointerdown", () => {
       this.scene.get("level").events.emit(LevelEvents.pause);
     });
@@ -117,7 +126,7 @@ export class HudScene extends Phaser.Scene {
       this.hint.destroy();
     }
     const hint = this.add
-      .text(GAME_WIDTH / 2, HINT_Y, text, { ...textStyle(30), align: "center", wordWrap: { width: 900 } })
+      .text(GAME_WIDTH / 2, HINT_Y, text, { ...textStyle(30), align: "center", wordWrap: { width: 1080 } })
       .setOrigin(0.5);
     this.hint = hint;
     this.tweens.add({ targets: hint, scale: { from: 0.8, to: 1 }, duration: 250, ease: "Back.Out" });

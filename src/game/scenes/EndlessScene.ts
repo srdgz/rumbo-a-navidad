@@ -12,7 +12,7 @@ import { texts } from "../../texts";
 import { CharacterKeys } from "../art/characters";
 import { audio } from "../audio/AudioEngine";
 import { getSave, updateSave } from "../save";
-import { colors, Depth, textStyle } from "../style";
+import { Depth, candy, textColors, textStyle, titleStyle } from "../style";
 import { Backdrop } from "../systems/Backdrop";
 import { Button, drawPanel } from "../ui/Button";
 import type { LevelSceneData } from "./LevelScene";
@@ -50,13 +50,16 @@ export class EndlessScene extends Phaser.Scene {
         .text(cx, y, value, { ...textStyle(size, color), align: "center" })
         .setOrigin(0.5)
         .setDepth(Depth.popups);
-    text(110, texts.endless.title, 52, "#ffd166");
+    this.add
+      .text(cx, 110, texts.endless.title, titleStyle(52, textColors.yellow))
+      .setOrigin(0.5)
+      .setDepth(Depth.popups);
     text(185, texts.endless.rules, 24);
     text(
       258,
       save.endlessBest > 0 ? texts.endless.best(save.endlessBest) : texts.endless.noBest,
       28,
-      "#9fe3ff",
+      textColors.mint,
     );
 
     this.addCard(cx - CARD.gap, CharacterKeys.sleigh, texts.endless.red, true, () => {
@@ -144,10 +147,12 @@ export class EndlessScene extends Phaser.Scene {
     this.cards.forEach(({ frame, x }, index) => {
       const selected = (index === 1) === this.golden;
       frame.clear();
-      frame.fillStyle(colors.skyTop, 0.85);
-      frame.fillRoundedRect(x - CARD.width / 2, CARD.y - CARD.height / 2, CARD.width, CARD.height, 20);
-      frame.lineStyle(selected ? 6 : 2, selected ? colors.gold : 0x6c7a99);
-      frame.strokeRoundedRect(x - CARD.width / 2, CARD.y - CARD.height / 2, CARD.width, CARD.height, 20);
+      const left = x - CARD.width / 2;
+      const top = CARD.y - CARD.height / 2;
+      frame.fillStyle(candy.panelDark).fillRoundedRect(left, top, CARD.width, CARD.height, 24);
+      if (selected)
+        frame.lineStyle(10, candy.yellow).strokeRoundedRect(left, top, CARD.width, CARD.height, 24);
+      frame.lineStyle(5, candy.ink).strokeRoundedRect(left, top, CARD.width, CARD.height, 24);
     });
   }
 

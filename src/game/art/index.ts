@@ -5,6 +5,7 @@ import { characterTextures, CharacterKeys } from "./characters";
 import { itemTextures } from "./items";
 import { ObstacleKeys, obstacleTextures } from "./obstacles";
 import type { ArtTexture } from "./svg";
+import { uiTextures } from "./ui";
 
 export const Animations = {
   gallop: "anim-gallop",
@@ -20,6 +21,7 @@ export function staticArt(): ArtTexture[] {
   for (const texture of [
     ...characterTextures(),
     ...itemTextures(),
+    ...uiTextures(),
     ...obstacleTextures(),
     groundTexture(),
     moonTexture(),

@@ -1,11 +1,10 @@
 import type * as Phaser from "phaser";
-
-export const TITLE_FONT = "Titan One";
+import { ink, TITLE_FONT } from "../style";
 
 const RESOLUTION = 2;
-const LETTER_TOP = "#ff5b5b";
-const LETTER_BOTTOM = "#c8141f";
-const EDGE = "#3d0a10";
+const LETTER_TOP = "#ff8a9c";
+const LETTER_BOTTOM = "#e8274a";
+const EDGE = ink;
 const SNOW = "#ffffff";
 const SNOW_SHADE = "rgba(170, 200, 235, 0.55)";
 const SNOW_DEPTH = 0.2;
@@ -78,11 +77,11 @@ function drawSnowTitle(scene: Phaser.Scene, key: string, text: string, px: numbe
   ctx.lineJoin = "round";
   ctx.strokeStyle = EDGE;
   ctx.lineWidth = px * 0.14;
-  ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
-  ctx.shadowOffsetY = px * 0.06;
-  ctx.shadowBlur = px * 0.08;
+  ctx.lineWidth = px * 0.18;
+  ctx.strokeText(text, x, baseline + px * 0.07);
+  ctx.fillStyle = EDGE;
+  ctx.fillText(text, x, baseline + px * 0.07);
   ctx.strokeText(text, x, baseline);
-  ctx.shadowColor = "transparent";
   ctx.drawImage(layer, 0, 0);
   texture.refresh();
 }

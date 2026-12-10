@@ -6,7 +6,7 @@ import { texts } from "../../texts";
 import { Sleigh } from "../entities/Sleigh";
 import { endlessUnlocked } from "../../core/progress";
 import { getSave } from "../save";
-import { Depth, textStyle } from "../style";
+import { Depth, textColors, textStyle } from "../style";
 import { Backdrop } from "../systems/Backdrop";
 import { Button } from "../ui/Button";
 import { snowTitle } from "../ui/snowTitle";
@@ -50,7 +50,7 @@ export class TitleScene extends Phaser.Scene {
     const { playerName } = getSave();
     if (playerName) {
       this.add
-        .text(cx, 290, texts.titleScreen.hello(playerName), textStyle(32, "#ffd166"))
+        .text(cx, 290, texts.titleScreen.hello(playerName), textStyle(32, textColors.yellow))
         .setOrigin(0.5)
         .setDepth(Depth.popups);
     }
