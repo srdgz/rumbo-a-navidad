@@ -1,3 +1,4 @@
+import laughUrl from "./clips/jo-jo-jo.mp3?url";
 import { CHORDS, frequency, jingleBells, silentNight, volumeGain, type Song } from "./songs";
 
 export type SoundEffect =
@@ -44,27 +45,8 @@ const DUCKED = 0.35;
 
 type Wave = OscillatorType;
 
-interface Syllable {
-  at: number;
-  pitch: number;
-  seconds: number;
-  peak: number;
-}
-
-const LAUGH: readonly Syllable[] = [
-  { at: 0, pitch: 112, seconds: 0.24, peak: 1 },
-  { at: 0.3, pitch: 100, seconds: 0.2, peak: 0.85 },
-  { at: 0.58, pitch: 90, seconds: 0.3, peak: 0.8 },
-];
-const VOWEL_O = [
-  { from: 560, to: 420, q: 5, gain: 1 },
-  { from: 880, to: 760, q: 7, gain: 0.6 },
-  { from: 2450, to: 2350, q: 12, gain: 0.12 },
-] as const;
-const VOICE_GAIN = 2.2;
-const FRICATION_SECONDS = 0.11;
-const FRICATION_LEVEL = 0.35;
-const GLOTTAL_HARMONICS = 48;
+const LAUGH_GAIN = 0.9;
+const LAUGH_OVERLAP = 0.8;
 
 class AudioEngine {
   private ctx: AudioContext | null = null;
@@ -72,7 +54,9 @@ class AudioEngine {
   private duckBus: GainNode | null = null;
   private sfxBus: GainNode | null = null;
   private noise: AudioBuffer | null = null;
-  private glottal: PeriodicWave | null = null;
+  private laugh: AudioBuffer | null = null;
+  private laughLoading = false;
+  private laughUntil = 0;
   private volumes: Volumes = { music: 7, sfx: 8 };
   private wanted: Track | null = null;
   private playback: Playback | null = null;
@@ -90,6 +74,7 @@ class AudioEngine {
       this.musicBus.connect(this.duckBus).connect(this.ctx.destination);
       this.sfxBus.connect(this.ctx.destination);
       this.noise = this.makeNoise(this.ctx);
+      this.loadLaugh(this.ctx);
       this.applyVolumes();
     }
     if (this.ctx.state === "suspended" && document.visibilityState === "visible") void this.ctx.resume();
@@ -521,73 +506,40 @@ class AudioEngine {
     vibrato.stop(time + 0.65);
   }
 
+  private loadLaugh(ctx: AudioContext): void {
+    if (this.laugh || this.laughLoading) return;
+    this.laughLoading = true;
+    void fetch(laughUrl)
+      .then((response) => {
+        if (!response.ok) throw new Error(`Laugh request failed: ${String(response.status)}`);
+        return response.arrayBuffer();
+      })
+      .then((data) => ctx.decodeAudioData(data))
+      .then((buffer) => {
+        this.laugh = buffer;
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        this.laughLoading = false;
+      });
+  }
+
   private hoHoHo(out: AudioNode, time: number): void {
-    LAUGH.forEach((syllable) => {
-      this.jo(out, time + syllable.at, syllable);
-    });
-  }
-
-  private jo(out: AudioNode, time: number, syllable: Syllable): void {
     const ctx = this.ctx;
+    const laugh = this.laugh;
     if (!ctx) return;
-    const voicedAt = time + FRICATION_SECONDS * 0.7;
-    const end = voicedAt + syllable.seconds;
-    const mouth = ctx.createGain();
-    mouth.gain.value = VOICE_GAIN * syllable.peak;
-    mouth.connect(out);
-    const throat = ctx.createGain();
-    for (const formant of VOWEL_O) {
-      const filter = ctx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.Q.value = formant.q;
-      filter.frequency.setValueAtTime(formant.from, time);
-      filter.frequency.setValueAtTime(formant.from, voicedAt + syllable.seconds * 0.35);
-      filter.frequency.linearRampToValueAtTime(formant.to, end);
-      const level = ctx.createGain();
-      level.gain.value = formant.gain;
-      throat.connect(filter).connect(level).connect(mouth);
+    if (!laugh) {
+      this.loadLaugh(ctx);
+      return;
     }
-
-    const breath = ctx.createGain();
-    breath.gain.setValueAtTime(0.0001, time);
-    breath.gain.linearRampToValueAtTime(FRICATION_LEVEL, time + 0.03);
-    breath.gain.linearRampToValueAtTime(FRICATION_LEVEL * 0.6, voicedAt);
-    breath.gain.exponentialRampToValueAtTime(0.0001, voicedAt + 0.06);
-    breath.connect(throat);
-    const velar = this.filtered(mouth, "bandpass", 1500, 1.4);
-    if (velar) breath.connect(velar);
-    this.noiseSource(time, end - time, breath);
-
-    const voiced = ctx.createGain();
-    voiced.gain.setValueAtTime(0.0001, voicedAt);
-    voiced.gain.linearRampToValueAtTime(1, voicedAt + 0.04);
-    voiced.gain.linearRampToValueAtTime(0.75, end - 0.08);
-    voiced.gain.exponentialRampToValueAtTime(0.0001, end + 0.06);
-    voiced.connect(throat);
-    const cords = ctx.createOscillator();
-    cords.setPeriodicWave(this.glottalWave(ctx));
-    cords.frequency.setValueAtTime(syllable.pitch * 1.06, voicedAt);
-    cords.frequency.exponentialRampToValueAtTime(syllable.pitch, voicedAt + 0.07);
-    cords.frequency.exponentialRampToValueAtTime(syllable.pitch * 0.8, end + 0.06);
-    const wobble = ctx.createOscillator();
-    const wobbleDepth = ctx.createGain();
-    wobble.frequency.value = 5.5;
-    wobbleDepth.gain.value = syllable.pitch * 0.015;
-    wobble.connect(wobbleDepth).connect(cords.frequency);
-    cords.connect(voiced);
-    for (const node of [cords, wobble]) {
-      node.start(voicedAt);
-      node.stop(end + 0.1);
-    }
-  }
-
-  private glottalWave(ctx: AudioContext): PeriodicWave {
-    if (this.glottal) return this.glottal;
-    const real = new Float32Array(GLOTTAL_HARMONICS + 1);
-    const imag = new Float32Array(GLOTTAL_HARMONICS + 1);
-    for (let n = 1; n <= GLOTTAL_HARMONICS; n += 1) imag[n] = 1 / n ** 1.4;
-    this.glottal = ctx.createPeriodicWave(real, imag);
-    return this.glottal;
+    if (time < this.laughUntil) return;
+    const voice = ctx.createBufferSource();
+    voice.buffer = laugh;
+    const level = ctx.createGain();
+    level.gain.value = LAUGH_GAIN;
+    voice.connect(level).connect(out);
+    voice.start(time);
+    this.laughUntil = time + laugh.duration * LAUGH_OVERLAP;
   }
 
   private makeNoise(ctx: AudioContext): AudioBuffer {

@@ -39,7 +39,7 @@ src/
 ├── levels/        Datos de los 8 niveles y de los tramos del modo infinito
 ├── game/          Todo lo que depende de Phaser
 │   ├── art/               Dibujos en SVG generados en código y su carga como texturas
-│   ├── audio/             Sintetizador Web Audio: efectos, partituras y música
+│   ├── audio/             Sintetizador Web Audio: efectos, partituras y música, y la risa grabada
 │   ├── scenes/            Boot, Title, Name, Map, Level, Hud, Pause, Results, Settings, Ending, Endless
 │   ├── entities/          Sleigh, Gift, House, Chimney y un archivo por obstáculo
 │   ├── systems/           Parallax, entrada unificada, partículas y herramientas de desarrollo

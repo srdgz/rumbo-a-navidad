@@ -6,6 +6,7 @@ Recursos de terceros usados en el juego, con su autor y licencia. Solo se acepta
 | ------------------------- | ------------------ | ----------------------------------------------------------- | ----------------------------------------- |
 | Motor de juego Phaser     | Phaser Studio Inc. | [phaser.io](https://phaser.io)                              | MIT                                       |
 | Fuente Titan One (título) | Rodrigo Fuenzalida | [Google Fonts](https://fonts.google.com/specimen/Titan+One) | [SIL OFL 1.1](src/game/art/fonts/OFL.txt) |
+| Risa «¡Jo, jo, jo!»       | Cloud-10           | [Freesound](https://freesound.org/s/536245/)                | CC0                                       |
 
 ## Música
 
@@ -16,7 +17,9 @@ Recursos de terceros usados en el juego, con su autor y licencia. Solo se acepta
 
 Los arreglos y la forma de tocarlos (sintetizador Web Audio) están hechos para este proyecto.
 
+La risa es un recorte de «Ho Ho Ho, Merry Christmas!»: solo los tres «ho», en mono, con el volumen igualado y un fundido al final (`src/game/audio/clips/jo-jo-jo.mp3`).
+
 ## Creado para el proyecto
 
 - Todos los gráficos: personajes, casas, obstáculos, fondos y efectos, dibujados en SVG desde el código.
-- Todos los efectos de sonido, sintetizados en el navegador.
+- Todos los demás efectos de sonido, sintetizados en el navegador.

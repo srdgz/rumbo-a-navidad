@@ -97,7 +97,7 @@ Es un **adosado de ladrillo visto con tejado de tejas rojas**, entre dos casas v
 - Las partituras están en `src/game/audio/songs.ts` y los instrumentos en `AudioEngine.ts`.
 - El sonido empieza con el primer toque o la primera tecla, porque los navegadores no dejan sonar nada antes.
 - Al pasar a segundo plano el sonido se suspende, y vuelve al regresar.
-- El «¡Jo, jo, jo!» es una voz grave sintetizada: cada sílaba empieza con un soplo de ruido (la «j») y sigue con la vocal «o», hecha con las resonancias de una voz real (unos 450, 850 y 2400 Hz). El tono baja de una sílaba a la siguiente, como una risa.
+- El «¡Jo, jo, jo!» es el único sonido grabado: una risa de Santa CC0 de Freesound, recortada a los tres «ho» (2,7 s). Si se entregan varios regalos seguidos, no empieza otra risa hasta que la anterior casi ha terminado, para que no se amontonen.
 
 ## Licencias
 
