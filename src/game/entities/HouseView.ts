@@ -3,7 +3,9 @@ import { CHIMNEY_WIDTH, type House } from "../../core/house";
 import type { HouseArt } from "../art/houses";
 import { ItemKeys } from "../art/items";
 import { sparkles } from "../systems/fx";
-import { colors, Depth } from "../style";
+import { candy, Depth } from "../style";
+
+const SMOKE = 0xc9c3e6;
 
 export class HouseView {
   private readonly scene: Phaser.Scene;
@@ -64,7 +66,7 @@ export class HouseView {
     const { chimney } = this.house;
     const y = chimney.topY - (special ? 64 : 38);
     if (special) {
-      const halo = this.scene.add.circle(chimney.centerX, y, 54, colors.gold, 0.22).setDepth(Depth.markers);
+      const halo = this.scene.add.circle(chimney.centerX, y, 54, candy.yellow, 0.22).setDepth(Depth.markers);
       this.parts.push(halo);
       this.scene.tweens.add({
         targets: halo,
@@ -76,8 +78,10 @@ export class HouseView {
       });
       const trim = this.scene.add.graphics().setDepth(Depth.houses);
       trim
-        .fillStyle(colors.gold)
-        .fillRoundedRect(chimney.left - 6, chimney.topY - 8, CHIMNEY_WIDTH + 12, 8, 4);
+        .fillStyle(candy.yellow)
+        .fillRoundedRect(chimney.left - 7, chimney.topY - 9, CHIMNEY_WIDTH + 14, 10, 5)
+        .lineStyle(3, candy.ink)
+        .strokeRoundedRect(chimney.left - 7, chimney.topY - 9, CHIMNEY_WIDTH + 14, 10, 5);
       this.parts.push(trim);
     }
     const scale = special ? 1.2 : 0.5;
@@ -101,9 +105,10 @@ export class HouseView {
     const { chimney } = this.house;
     const flames = this.scene.add
       .triangle(chimney.centerX, chimney.topY - 8, 0, 16, 13, -10, 26, 16, 0xff8c42)
+      .setStrokeStyle(3, candy.ink)
       .setDepth(Depth.markers);
     const core = this.scene.add
-      .triangle(chimney.centerX, chimney.topY - 4, 0, 10, 7, -4, 14, 10, 0xffd166)
+      .triangle(chimney.centerX, chimney.topY - 4, 0, 10, 7, -4, 14, 10, candy.yellow)
       .setDepth(Depth.markers);
     this.parts.push(flames, core);
     this.scene.tweens.add({ targets: [flames, core], scaleY: 1.35, duration: 240, yoyo: true, repeat: -1 });
@@ -113,7 +118,7 @@ export class HouseView {
         speedX: { min: -30, max: -10 },
         scale: { start: 0.6, end: 1.8 },
         alpha: { start: 0.6, end: 0 },
-        tint: colors.smoke,
+        tint: SMOKE,
         lifespan: 1800,
         frequency: 260,
       })
