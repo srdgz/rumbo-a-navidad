@@ -1,14 +1,14 @@
 import type * as Phaser from "phaser";
 import { Animations } from "../art";
 import { CharacterKeys, REINDEER_NOSE, SantaFrame } from "../art/characters";
-import { Depth } from "../style";
+import { candy, Depth } from "../style";
 import { goldenTrail } from "../systems/fx";
 
 const BACK_PAIR = { x: 66, y: -40 } as const;
 const FRONT_PAIR = { x: 112, y: -40 } as const;
 const FAR_OFFSET = { x: 7, y: -5 } as const;
 const FAR_TINT = 0xb4a6b8;
-const HAND = { x: 42, y: 0 } as const;
+const HAND = { x: 42, y: -6 } as const;
 const HARNESS = { x: 48, y: 39 } as const;
 
 export class Sleigh {
@@ -37,7 +37,7 @@ export class Sleigh {
     };
 
     const reins = scene.add.graphics();
-    reins.lineStyle(2.5, 0xd9c08f);
+    reins.lineStyle(3, candy.yellowDark);
     reins.lineBetween(HAND.x, HAND.y, BACK_PAIR.x + HARNESS.x, BACK_PAIR.y + HARNESS.y);
     reins.lineBetween(
       BACK_PAIR.x + HARNESS.x,
@@ -49,9 +49,9 @@ export class Sleigh {
     const noseX = FRONT_PAIR.x + REINDEER_NOSE.x;
     const noseY = FRONT_PAIR.y + REINDEER_NOSE.y;
     const glow = scene.add.circle(noseX, noseY, 11, 0xff3b3b, 0.3);
-    const nose = scene.add.circle(noseX, noseY, 4.5, 0xff3b3b);
+    const nose = scene.add.circle(noseX, noseY, 4.5, 0xff3b4e).setStrokeStyle(2, candy.ink);
 
-    this.santa = scene.add.sprite(-20, -58, CharacterKeys.santa, SantaFrame.normal).setOrigin(0, 0);
+    this.santa = scene.add.sprite(-20, -64, CharacterKeys.santa, SantaFrame.normal).setOrigin(0, 0);
 
     this.view = scene.add
       .container(x, y, [

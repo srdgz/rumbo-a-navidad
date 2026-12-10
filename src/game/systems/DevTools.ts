@@ -3,7 +3,7 @@ import type { Rect } from "../../core/geometry";
 import type { House } from "../../core/house";
 import { MOUTH_HALF_WIDTH } from "../../core/house";
 import { GAME_HEIGHT } from "../../core/world";
-import { Depth, textStyle } from "../style";
+import { Depth, textColors, textStyle } from "../style";
 
 export interface DevActions {
   readonly startLevel: (id: number) => void;
@@ -27,7 +27,7 @@ export class DevTools {
   constructor(scene: Phaser.Scene, actions: DevActions) {
     this.graphics = scene.add.graphics().setDepth(Depth.debug);
     scene.add
-      .text(16, GAME_HEIGHT - 12, "DEV · 1–8 nivel · F final · H cajas", textStyle(16, "#9fe3ff"))
+      .text(16, GAME_HEIGHT - 12, "DEV · 1–8 nivel · F final · H cajas", textStyle(16, textColors.mint))
       .setOrigin(0, 1)
       .setScrollFactor(0)
       .setDepth(Depth.debug);

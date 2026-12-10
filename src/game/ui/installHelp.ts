@@ -3,7 +3,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from "../../core/world";
 import { publish } from "../../platform/testHooks";
 import { texts } from "../../texts";
 import { GIFT_WRAPS, ItemKeys } from "../art/items";
-import { colors, Depth, textStyle } from "../style";
+import { colors, Depth, textColors, textStyle, titleStyle } from "../style";
 import { Button, drawPanel } from "./Button";
 
 const STEP_GAP = 92;
@@ -37,7 +37,7 @@ export function showAppleInstallHelp(scene: Phaser.Scene, onClose: () => void): 
   const shade = scene.add.rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, colors.skyTop, 0.75).setInteractive();
   const panel = drawPanel(scene, cx, cy, 820, 500);
   const title = scene.add
-    .text(cx, cy - 195, texts.install.appleTitle, textStyle(36, "#ffd166"))
+    .text(cx, cy - 195, texts.install.appleTitle, titleStyle(36, textColors.yellow))
     .setOrigin(0.5);
   const icons = scene.add.graphics();
   const top = cy - 105;

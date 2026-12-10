@@ -5,7 +5,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from "../../core/world";
 import { publish } from "../../platform/testHooks";
 import { texts } from "../../texts";
 import { getSave } from "../save";
-import { colors, textStyle } from "../style";
+import { colors, textColors, textStyle, titleStyle } from "../style";
 import { Button, drawPanel } from "../ui/Button";
 import { starIcon } from "../ui/icons";
 import type { LevelSceneData } from "./LevelScene";
@@ -55,7 +55,7 @@ export class ResultsScene extends Phaser.Scene {
         cx,
         cy - 195,
         name ? texts.results.endlessFor(name) : texts.results.endless,
-        textStyle(42, "#ffd166"),
+        titleStyle(42, textColors.yellow),
       )
       .setOrigin(0.5);
     const lines = [
@@ -94,10 +94,12 @@ export class ResultsScene extends Phaser.Scene {
 
   private showRecord(cx: number, y: number, newBest: boolean, bestScore: number): void {
     if (newBest) {
-      const best = this.add.text(cx, y, texts.results.newBest, textStyle(30, "#ffd166")).setOrigin(0.5);
+      const best = this.add
+        .text(cx, y, texts.results.newBest, textStyle(30, textColors.yellow))
+        .setOrigin(0.5);
       this.tweens.add({ targets: best, scale: 1.12, duration: 450, yoyo: true, repeat: -1 });
     } else if (bestScore > 0) {
-      this.add.text(cx, y, texts.results.best(bestScore), textStyle(24, "#9fe3ff")).setOrigin(0.5);
+      this.add.text(cx, y, texts.results.best(bestScore), textStyle(24, textColors.mint)).setOrigin(0.5);
     }
   }
 
@@ -114,7 +116,7 @@ export class ResultsScene extends Phaser.Scene {
     const cx = GAME_WIDTH / 2;
     const cy = GAME_HEIGHT / 2;
 
-    this.add.text(cx, cy - 205, title(result), textStyle(40, "#ffd166")).setOrigin(0.5);
+    this.add.text(cx, cy - 205, title(result), titleStyle(42, textColors.yellow)).setOrigin(0.5);
     this.drawStars(cx, cy - 115, result.stars);
 
     const lines = [texts.results.delivered(result.delivered, result.targetChimneys)];

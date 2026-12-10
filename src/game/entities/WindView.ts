@@ -2,10 +2,14 @@ import * as Phaser from "phaser";
 import type { Rect } from "../../core/geometry";
 import type { WindElement } from "../../core/levels/types";
 import { SLEIGH_MAX_Y, SLEIGH_MIN_Y } from "../../core/world";
-import { colors, Depth } from "../style";
+import { candy, Depth } from "../style";
 import type { ElementView } from "./ElementView";
 
 const SPACING = 170;
+const SWIRL_STROKES = [
+  [9, candy.ink, 0.35],
+  [5, candy.mintLight, 0.85],
+] as const;
 
 export class WindView implements ElementView {
   private readonly swirls: Phaser.GameObjects.Graphics[] = [];
@@ -20,12 +24,14 @@ export class WindView implements ElementView {
     for (let x = wind.x + 60; x < wind.x + wind.length - 60; x += SPACING) {
       const y = random.between(SLEIGH_MIN_Y - 40, SLEIGH_MAX_Y + 40);
       const swirl = scene.add.graphics({ x, y }).setDepth(Depth.wind);
-      swirl.lineStyle(4, colors.snow, 0.45);
-      swirl.beginPath();
-      swirl.arc(0, 0, 16, Math.PI * 0.2, Math.PI * 1.7, false);
-      swirl.strokePath();
-      swirl.lineBetween(-60 * direction, 16, 10 * direction, 16);
-      swirl.lineBetween(-80 * direction, 30, -10 * direction, 30);
+      for (const [width, color, alpha] of SWIRL_STROKES) {
+        swirl.lineStyle(width, color, alpha);
+        swirl.beginPath();
+        swirl.arc(0, 0, 16, Math.PI * 0.2, Math.PI * 1.7, false);
+        swirl.strokePath();
+        swirl.lineBetween(-60 * direction, 16, 10 * direction, 16);
+        swirl.lineBetween(-80 * direction, 30, -10 * direction, 30);
+      }
       this.swirls.push(swirl);
       scene.tweens.add({
         targets: swirl,

@@ -4,7 +4,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from "../../core/world";
 import { publish } from "../../platform/testHooks";
 import { texts } from "../../texts";
 import { getSave, updateSave } from "../save";
-import { colors, textStyle } from "../style";
+import { colors, textColors, titleStyle } from "../style";
 import { Button, drawPanel } from "../ui/Button";
 import { VolumeControl } from "../ui/VolumeControl";
 import type { LevelSceneData } from "./LevelScene";
@@ -30,7 +30,7 @@ export class PauseScene extends Phaser.Scene {
     const cy = GAME_HEIGHT / 2;
     this.add.rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, colors.skyTop, 0.65).setInteractive();
     drawPanel(this, cx, cy, 700, 560);
-    this.add.text(cx, cy - 225, texts.pause.title, textStyle(46, "#ffd166")).setOrigin(0.5);
+    this.add.text(cx, cy - 225, texts.pause.title, titleStyle(48, textColors.yellow)).setOrigin(0.5);
 
     const resume = () => {
       audio.sleighBells(true);

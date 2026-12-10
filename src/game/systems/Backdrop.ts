@@ -3,11 +3,13 @@ import type { Theme } from "../../core/levels/types";
 import { GAME_HEIGHT, GAME_WIDTH, GROUND_Y } from "../../core/world";
 import { BackdropKeys, FAR, GROUND_ART, NEAR } from "../art/backdrops";
 import { ItemKeys } from "../art/items";
-import { colors, Depth, themes, type ThemeStyle } from "../style";
+import { candy, Depth, themes, type ThemeStyle } from "../style";
 
 const FAR_PARALLAX = 0.2;
 const NEAR_PARALLAX = 0.5;
 const NEAR_TOP = GROUND_Y - NEAR.height;
+const STAR_DOTS = 56;
+const STAR_SPARKLES = 14;
 
 export class Backdrop {
   private readonly far: Phaser.GameObjects.TileSprite;
@@ -63,11 +65,22 @@ export class Backdrop {
 
 function drawStars(scene: Phaser.Scene): void {
   const random = new Phaser.Math.RandomDataGenerator(["rumbo-a-navidad"]);
-  for (let i = 0; i < 70; i += 1) {
-    const star = scene.add
-      .circle(random.between(0, GAME_WIDTH), random.between(0, 420), random.realInRange(1, 2.4), colors.snow)
-      .setScrollFactor(0)
-      .setDepth(Depth.stars);
+  const sparkles = Array.from({ length: STAR_SPARKLES }, () =>
+    scene.add
+      .image(random.between(0, GAME_WIDTH), random.between(0, 380), ItemKeys.sparkle)
+      .setScale(random.realInRange(0.3, 0.55))
+      .setTint(candy.cream),
+  );
+  const dots = Array.from({ length: STAR_DOTS }, () =>
+    scene.add.circle(
+      random.between(0, GAME_WIDTH),
+      random.between(0, 420),
+      random.realInRange(1, 2.4),
+      candy.cream,
+    ),
+  );
+  for (const star of [...dots, ...sparkles]) {
+    star.setScrollFactor(0).setDepth(Depth.stars);
     scene.tweens.add({
       targets: star,
       alpha: { from: 1, to: 0.25 },

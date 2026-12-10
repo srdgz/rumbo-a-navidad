@@ -7,7 +7,7 @@ import { texts } from "../../texts";
 import { snowTitle } from "../ui/snowTitle";
 import { Sleigh } from "../entities/Sleigh";
 import { getSave } from "../save";
-import { Depth, textStyle } from "../style";
+import { Depth, textColors, textStyle } from "../style";
 import { Backdrop } from "../systems/Backdrop";
 import { Button } from "../ui/Button";
 import { audio } from "../audio/AudioEngine";
@@ -50,7 +50,11 @@ export class EndingScene extends Phaser.Scene {
     if (bells === levels.length) stats.push(texts.ending.allBells);
     front(
       this.add
-        .text(cx, 330, stats.join("\n"), { ...textStyle(24, "#9fe3ff"), align: "center", lineSpacing: 6 })
+        .text(cx, 330, stats.join("\n"), {
+          ...textStyle(24, textColors.mint),
+          align: "center",
+          lineSpacing: 6,
+        })
         .setOrigin(0.5),
     );
 

@@ -2,29 +2,48 @@ import type * as Phaser from "phaser";
 import type { Theme } from "../core/levels/types";
 
 export const colors = {
-  skyTop: 0x0b1d3a,
-  skyBottom: 0x1f3b73,
-  snow: 0xf4f7fb,
-  red: 0xd63a3a,
-  green: 0x2f8f5b,
-  gold: 0xffd166,
-  window: 0xffb347,
-  windowDark: 0x24324f,
-  brick: 0x9c5a3c,
-  brickDark: 0x7d4530,
-  smoke: 0x9aa3ad,
-  cloud: 0x52607f,
-  cloudLight: 0x6c7a99,
-  hills: 0x16305e,
-  town: 0x1b2f55,
-  wall: 0x3b4f73,
-  wallAlt: 0x46597d,
-  reindeer: 0x8a5a3b,
+  skyTop: 0x0f2257,
+  snow: 0xfff6e9,
+  gold: 0xffd54a,
 } as const;
 
-export const roofColors = [0x7a2e2e, 0x2f5a46, 0x6b3f6e, 0x7a2e2e, 0x34507a] as const;
+export const candy = {
+  ink: 0x3b2250,
+  cream: 0xfff6e9,
+  pink: 0xff7eb3,
+  pinkLight: 0xff9cc6,
+  pinkDark: 0xe0508e,
+  mint: 0x5fe0c8,
+  mintLight: 0x8ef0de,
+  mintDark: 0x2fb9a1,
+  lilac: 0xb69cff,
+  lilacLight: 0xd2c2ff,
+  lilacDark: 0x8a6df0,
+  yellow: 0xffd54a,
+  yellowDark: 0xf0a92e,
+  panel: 0x2b3f94,
+  panelLight: 0x4d63c2,
+  panelDark: 0x1c2a6b,
+  empty: 0x3a4a9a,
+  shade: 0x0f2257,
+} as const;
 
-export const font = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+export const ink = "#3b2250";
+
+export const textColors = {
+  cream: "#fff6e9",
+  yellow: "#ffd54a",
+  mint: "#8ef0de",
+  pink: "#ff9cc6",
+  muted: "#d9defa",
+  dim: "#a9b4e0",
+} as const;
+
+export const TITLE_FONT = "Titan One";
+export const BODY_FONT = "Fredoka";
+
+export const font = `"${BODY_FONT}", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+export const titleFont = `"${TITLE_FONT}", ${font}`;
 
 export const Depth = {
   sky: -100,
@@ -64,10 +83,10 @@ export interface ThemeStyle {
 
 export const themes: Record<Theme, ThemeStyle> = {
   pueblo: {
-    skyTop: 0x0b1d3a,
-    skyBottom: 0x1f3b73,
-    far: 0x16305e,
-    near: 0x1b2f55,
+    skyTop: 0x0f2257,
+    skyBottom: 0x4a72c4,
+    far: 0x4f6cc4,
+    near: 0x2f4fa3,
     farShape: "hills",
     nearShape: "town",
     stars: true,
@@ -75,10 +94,10 @@ export const themes: Record<Theme, ThemeStyle> = {
     snowfall: false,
   },
   bosque: {
-    skyTop: 0x0a1f2e,
-    skyBottom: 0x1d4a5e,
-    far: 0x123b3a,
-    near: 0x0f2f2a,
+    skyTop: 0x0c2a4a,
+    skyBottom: 0x3f7fa8,
+    far: 0x3f8f9a,
+    near: 0x2a7a78,
     farShape: "hills",
     nearShape: "firs",
     stars: true,
@@ -86,10 +105,10 @@ export const themes: Record<Theme, ThemeStyle> = {
     snowfall: false,
   },
   ciudad: {
-    skyTop: 0x150f33,
-    skyBottom: 0x3b2a6b,
-    far: 0x241d4d,
-    near: 0x1c1740,
+    skyTop: 0x15195a,
+    skyBottom: 0x4c5ac4,
+    far: 0x5463bd,
+    near: 0x343f94,
     farShape: "hills",
     nearShape: "towers",
     stars: true,
@@ -97,10 +116,10 @@ export const themes: Record<Theme, ThemeStyle> = {
     snowfall: false,
   },
   barrio: {
-    skyTop: 0x1a1230,
-    skyBottom: 0x4f2f55,
-    far: 0x2c2045,
-    near: 0x251a3b,
+    skyTop: 0x1a1a55,
+    skyBottom: 0x5a62c0,
+    far: 0x5a64bd,
+    near: 0x3a4394,
     farShape: "hills",
     nearShape: "town",
     stars: true,
@@ -108,10 +127,10 @@ export const themes: Record<Theme, ThemeStyle> = {
     snowfall: true,
   },
   puerto: {
-    skyTop: 0x081d33,
-    skyBottom: 0x1b5677,
-    far: 0x0f3b5a,
-    near: 0x12304a,
+    skyTop: 0x0b2a55,
+    skyBottom: 0x3a8fc0,
+    far: 0x2f7fb8,
+    near: 0x23578f,
     farShape: "sea",
     nearShape: "boats",
     stars: true,
@@ -119,10 +138,10 @@ export const themes: Record<Theme, ThemeStyle> = {
     snowfall: false,
   },
   montana: {
-    skyTop: 0x0e1934,
-    skyBottom: 0x2c4a7c,
-    far: 0x223a66,
-    near: 0x1a2c50,
+    skyTop: 0x16307a,
+    skyBottom: 0x7a9be0,
+    far: 0x6f8fd8,
+    near: 0x3a66b0,
     farShape: "mountains",
     nearShape: "firs",
     stars: true,
@@ -130,10 +149,10 @@ export const themes: Record<Theme, ThemeStyle> = {
     snowfall: true,
   },
   tormenta: {
-    skyTop: 0x262d3d,
-    skyBottom: 0x55606f,
-    far: 0x3a4454,
-    near: 0x323b4a,
+    skyTop: 0x2a2f55,
+    skyBottom: 0x6a7299,
+    far: 0x5a628f,
+    near: 0x454c78,
     farShape: "hills",
     nearShape: "farms",
     stars: false,
@@ -141,10 +160,10 @@ export const themes: Record<Theme, ThemeStyle> = {
     snowfall: true,
   },
   casa: {
-    skyTop: 0x0b1d3a,
-    skyBottom: 0x33306b,
-    far: 0x1d2d5c,
-    near: 0x1f2a52,
+    skyTop: 0x0f2257,
+    skyBottom: 0x5f86d6,
+    far: 0x4f6cc4,
+    near: 0x2f4fa3,
     farShape: "mountains",
     nearShape: "town",
     stars: true,
@@ -153,13 +172,38 @@ export const themes: Record<Theme, ThemeStyle> = {
   },
 };
 
-export function textStyle(size: number, color = "#f4f7fb"): Phaser.Types.GameObjects.Text.TextStyle {
+export function textStyle(
+  size: number,
+  color: string = textColors.cream,
+): Phaser.Types.GameObjects.Text.TextStyle {
   return {
     fontFamily: font,
     fontSize: `${size}px`,
-    fontStyle: "bold",
+    fontStyle: "600",
     color,
-    stroke: "#0b1d3a",
-    strokeThickness: Math.max(4, Math.round(size / 6)),
+    stroke: ink,
+    strokeThickness: Math.max(4, Math.round(size / 5)),
+  };
+}
+
+export function titleStyle(
+  size: number,
+  color: string = textColors.cream,
+): Phaser.Types.GameObjects.Text.TextStyle {
+  return {
+    fontFamily: titleFont,
+    fontSize: `${size}px`,
+    color,
+    stroke: ink,
+    strokeThickness: Math.max(5, Math.round(size / 4.5)),
+  };
+}
+
+export function pillStyle(size: number, title = true): Phaser.Types.GameObjects.Text.TextStyle {
+  return {
+    fontFamily: title ? titleFont : font,
+    fontSize: `${size}px`,
+    fontStyle: title ? "normal" : "600",
+    color: ink,
   };
 }

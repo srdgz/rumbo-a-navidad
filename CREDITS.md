@@ -2,11 +2,12 @@
 
 Recursos de terceros usados en el juego, con su autor y licencia. Solo se aceptan recursos CC0, CC BY, licencias libres de fuentes (SIL OFL) o creados para el proyecto.
 
-| Recurso                   | Autor              | Enlace                                                      | Licencia                                  |
-| ------------------------- | ------------------ | ----------------------------------------------------------- | ----------------------------------------- |
-| Motor de juego Phaser     | Phaser Studio Inc. | [phaser.io](https://phaser.io)                              | MIT                                       |
-| Fuente Titan One (título) | Rodrigo Fuenzalida | [Google Fonts](https://fonts.google.com/specimen/Titan+One) | [SIL OFL 1.1](src/game/art/fonts/OFL.txt) |
-| Risa «¡Jo, jo, jo!»       | Cloud-10           | [Freesound](https://freesound.org/s/536245/)                | CC0                                       |
+| Recurso                   | Autor                       | Enlace                                                      | Licencia                                           |
+| ------------------------- | --------------------------- | ----------------------------------------------------------- | -------------------------------------------------- |
+| Motor de juego Phaser     | Phaser Studio Inc.          | [phaser.io](https://phaser.io)                              | MIT                                                |
+| Fuente Titan One (título) | Rodrigo Fuenzalida          | [Google Fonts](https://fonts.google.com/specimen/Titan+One) | [SIL OFL 1.1](src/game/art/fonts/OFL-TitanOne.txt) |
+| Fuente Fredoka (textos)   | The Fredoka Project Authors | [Google Fonts](https://fonts.google.com/specimen/Fredoka)   | [SIL OFL 1.1](src/game/art/fonts/OFL-Fredoka.txt)  |
+| Risa «¡Jo, jo, jo!»       | Cloud-10                    | [Freesound](https://freesound.org/s/536245/)                | CC0                                                |
 
 ## Música
 

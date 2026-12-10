@@ -4,7 +4,7 @@ import { GAME_WIDTH } from "../../core/world";
 import { publish } from "../../platform/testHooks";
 import { texts } from "../../texts";
 import { getSave, updateSave } from "../save";
-import { textStyle } from "../style";
+import { textColors, textStyle, titleStyle, font, ink } from "../style";
 import { Backdrop } from "../systems/Backdrop";
 import { Button, drawPanel } from "../ui/Button";
 import { audio } from "../audio/AudioEngine";
@@ -22,11 +22,12 @@ const INPUT_STYLE = [
   "width: 520px",
   "height: 76px",
   "padding: 0 24px",
-  "font: bold 40px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-  "color: #0b1d3a",
-  "background: #f4f7fb",
-  "border: 4px solid #ffd166",
-  "border-radius: 18px",
+  `font: 600 40px ${font}`,
+  `color: ${ink}`,
+  "background: #fff6e9",
+  `border: 5px solid ${ink}`,
+  "border-radius: 38px",
+  `box-shadow: 0 6px 0 ${ink}`,
   "text-align: center",
   "outline: none",
 ].join(";");
@@ -41,7 +42,7 @@ export class NameScene extends Phaser.Scene {
     const cx = GAME_WIDTH / 2;
     new Backdrop(this, "pueblo");
     drawPanel(this, cx, 330, 760, 470);
-    this.add.text(cx, 160, texts.name.question, textStyle(46, "#ffd166")).setOrigin(0.5);
+    this.add.text(cx, 160, texts.name.question, titleStyle(46, textColors.yellow)).setOrigin(0.5);
 
     const field = this.add.dom(cx, 270, "input", INPUT_STYLE);
     const input = field.node as HTMLInputElement;
@@ -54,7 +55,7 @@ export class NameScene extends Phaser.Scene {
     input.setAttribute("aria-label", texts.name.question);
     input.value = getSave().playerName ?? "";
 
-    this.add.text(cx, 340, texts.name.privacy, textStyle(20, "#c5cfdd")).setOrigin(0.5);
+    this.add.text(cx, 340, texts.name.privacy, textStyle(20, textColors.muted)).setOrigin(0.5);
 
     const finish = (name: string) => {
       updateSave((save) => withName(save, name));

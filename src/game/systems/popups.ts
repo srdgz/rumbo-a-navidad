@@ -1,12 +1,12 @@
 import type * as Phaser from "phaser";
-import { Depth, textStyle } from "../style";
+import { Depth, textColors, textStyle } from "../style";
 
 export function popText(
   scene: Phaser.Scene,
   x: number,
   y: number,
   text: string,
-  color = "#ffd166",
+  color: string = textColors.yellow,
   size = 30,
 ): void {
   const label = scene.add.text(x, y, text, textStyle(size, color)).setOrigin(0.5).setDepth(Depth.popups);

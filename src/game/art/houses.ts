@@ -14,35 +14,58 @@ const WINDOW = { width: 26, height: 30, inset: 32, drop: 28 } as const;
 const NORMAL_MARGIN = 16;
 const HOME_MARGIN = 150;
 
-const walls = ["#4a5f88", "#5d5578", "#4c6a6a", "#6e5a55", "#556a8c"] as const;
-const roofs = ["#8a3434", "#2f5a46", "#6b3f6e", "#7a4a2e", "#34507a"] as const;
-const doors = ["#2f8f5b", "#a82a2f", "#3f5f9a", "#6b4a2e"] as const;
-const bulbs = ["#ff6b6b", "#ffd166", "#6be3a0", "#7fb8ff"] as const;
+const INK = "#3b2250";
+const SNOW = "#ffffff";
+const GLASS = "#3a4a9a";
+const KNOB = "#ffd54a";
+const WREATH = "#2fb9a1";
+const BERRY = "#ff4d63";
+
+interface Palette {
+  readonly wall: string;
+  readonly wallShade: string;
+  readonly roof: string;
+  readonly roofShade: string;
+  readonly door: string;
+}
+
+const palettes: readonly [Palette, ...Palette[]] = [
+  { wall: "#ffc9a3", wallShade: "#f2a57e", roof: "#ff4d63", roofShade: "#d6334c", door: "#5fe0c8" },
+  { wall: "#8ef0de", wallShade: "#5fe0c8", roof: "#b69cff", roofShade: "#8a6df0", door: "#ff7eb3" },
+  { wall: "#ffb3d1", wallShade: "#ff8fbd", roof: "#2fb9a1", roofShade: "#1f9483", door: "#ffd54a" },
+  { wall: "#ffe27a", wallShade: "#f5c84a", roof: "#e0508e", roofShade: "#b93a72", door: "#b69cff" },
+  { wall: "#d2c2ff", wallShade: "#b69cff", roof: "#f0a92e", roofShade: "#cf8a1c", door: "#ff4d63" },
+];
+
+const HOME: Palette = {
+  wall: "#ffc9a3",
+  wallShade: "#f2a57e",
+  roof: "#ff4d63",
+  roofShade: "#d6334c",
+  door: "#3fbf7f",
+};
+const bulbs = ["#ffd54a", "#ff7eb3", "#5fe0c8", "#b69cff"] as const;
 
 const patterns = `
   <pattern id="brick" width="24" height="14" patternUnits="userSpaceOnUse">
-    <rect width="24" height="14" fill="#a3573a"/>
-    <path d="M0 0.7 H24 M0 7.7 H24 M12 0 V7 M0 7 V14 M24 7 V14" stroke="#7d4530" stroke-width="1.4"/>
+    <rect width="24" height="14" fill="#ffc9a3"/>
+    <path d="M0 0.7 H24 M0 7.7 H24 M12 0 V7 M0 7 V14 M24 7 V14" stroke="#e8a27c" stroke-width="2"/>
   </pattern>
   <pattern id="brickDim" width="24" height="14" patternUnits="userSpaceOnUse">
-    <rect width="24" height="14" fill="#7d4a36"/>
-    <path d="M0 0.7 H24 M0 7.7 H24 M12 0 V7 M0 7 V14 M24 7 V14" stroke="#5e3426" stroke-width="1.4"/>
-  </pattern>
-  <pattern id="chimneyBrick" width="20" height="16" patternUnits="userSpaceOnUse">
-    <rect width="20" height="16" fill="#9c5a3c"/>
-    <path d="M0 1 H20 M0 9 H20 M10 1 V9 M0 9 V16 M20 9 V16" stroke="#7d4530" stroke-width="1.6"/>
+    <rect width="24" height="14" fill="#c99a8a"/>
+    <path d="M0 0.7 H24 M0 7.7 H24 M12 0 V7 M0 7 V14 M24 7 V14" stroke="#a87b70" stroke-width="2"/>
   </pattern>
   <pattern id="tiles" width="16" height="10" patternUnits="userSpaceOnUse">
-    <rect width="16" height="10" fill="#b5442f"/>
-    <path d="M0 10 Q4 3 8 10 Q12 3 16 10" fill="none" stroke="#8a2f22" stroke-width="1.6"/>
+    <rect width="16" height="10" fill="#ff4d63"/>
+    <path d="M0 10 Q4 3 8 10 Q12 3 16 10" fill="none" stroke="#d6334c" stroke-width="2"/>
   </pattern>
   <pattern id="tilesDim" width="16" height="10" patternUnits="userSpaceOnUse">
-    <rect width="16" height="10" fill="#8a3a2c"/>
-    <path d="M0 10 Q4 3 8 10 Q12 3 16 10" fill="none" stroke="#66281e" stroke-width="1.6"/>
-  </pattern>
-  <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.25"/>
-  </linearGradient>`;
+    <rect width="16" height="10" fill="#c0506a"/>
+    <path d="M0 10 Q4 3 8 10 Q12 3 16 10" fill="none" stroke="#9c3d55" stroke-width="2"/>
+  </pattern>`;
+
+const line = (width: number) =>
+  `stroke="${INK}" stroke-width="${String(width)}" stroke-linejoin="round" stroke-linecap="round"`;
 
 function n(value: number): string {
   return String(Math.round(value * 10) / 10);
@@ -69,81 +92,87 @@ export function houseArt(house: House): HouseArt {
     { x: house.right - WINDOW.inset - WINDOW.width, y: house.eaveY + WINDOW.drop },
   ];
   const id = house.id;
-  const wallFill = home ? "url(#brick)" : pick(walls, id);
-  const roofFill = home ? "url(#tiles)" : pick(roofs, id);
+  const palette = home ? HOME : pick(palettes, id);
+  const wallFill = home ? "url(#brick)" : palette.wall;
+  const roofFill = home ? "url(#tiles)" : palette.roof;
   const wallLeft = house.left + 12;
   const wallRight = house.right - 12;
+  const wallHeight = GROUND_Y - house.eaveY + 2;
   const { chimney } = house;
 
   const parts: string[] = [`<defs>${patterns}</defs>`];
   if (home) parts.push(neighbours(house, X, Y));
 
+  const chimneyHeight = house.eaveY - chimney.topY;
   parts.push(
-    `<rect x="${X(chimney.left)}" y="${Y(chimney.topY)}" width="${n(CHIMNEY_WIDTH)}" height="${n(house.eaveY - chimney.topY)}" fill="url(#chimneyBrick)"/>`,
-    `<rect x="${X(wallLeft)}" y="${Y(house.eaveY)}" width="${n(wallRight - wallLeft)}" height="${n(GROUND_Y - house.eaveY + 2)}" fill="${wallFill}"/>`,
-    `<rect x="${X(wallLeft)}" y="${Y(house.eaveY)}" width="${n(wallRight - wallLeft)}" height="${n(GROUND_Y - house.eaveY + 2)}" fill="url(#shade)"/>`,
+    `<rect x="${X(chimney.left)}" y="${Y(chimney.topY)}" width="${n(CHIMNEY_WIDTH)}" height="${n(chimneyHeight)}" rx="4" fill="#ffc9a3" ${line(4)}/>`,
+    `<rect x="${X(chimney.right - 10)}" y="${Y(chimney.topY + 6)}" width="7" height="${n(chimneyHeight - 8)}" fill="#f2a57e"/>`,
+    `<path d="M${X(chimney.left + 2)} ${Y(chimney.topY + 20)} H${X(chimney.right - 2)} M${X(chimney.left + 2)} ${Y(chimney.topY + 34)} H${X(chimney.right - 2)} M${X(chimney.centerX)} ${Y(chimney.topY + 20)} V${Y(chimney.topY + 34)}" stroke="#e8a27c" stroke-width="3"/>`,
+    `<rect x="${X(wallLeft)}" y="${Y(house.eaveY)}" width="${n(wallRight - wallLeft)}" height="${n(wallHeight)}" fill="${wallFill}"/>`,
+    `<rect x="${X(wallLeft)}" y="${Y(GROUND_Y - 22)}" width="${n(wallRight - wallLeft)}" height="24" fill="${palette.wallShade}" opacity="${home ? "0.5" : "0.8"}"/>`,
+    `<rect x="${X(wallLeft)}" y="${Y(house.eaveY)}" width="${n(wallRight - wallLeft)}" height="${n(wallHeight + 6)}" fill="none" ${line(5)}/>`,
   );
 
-  const roofPoints = `${X(house.left - 6)},${Y(house.eaveY + 4)} ${X(house.peakX)},${Y(house.peakY - 2)} ${X(house.right + 6)},${Y(house.eaveY + 4)}`;
-  parts.push(`<polygon points="${roofPoints}" fill="${roofFill}"/>`);
+  const eave = (dx: number, dy: number) => `${X(house.left - dx)},${Y(house.eaveY + dy)}`;
+  const eaveRight = (dx: number, dy: number) => `${X(house.right + dx)},${Y(house.eaveY + dy)}`;
+  const roofPoints = `${eave(6, 4)} ${X(house.peakX)},${Y(house.peakY - 2)} ${eaveRight(6, 4)}`;
+  parts.push(`<polygon points="${roofPoints}" fill="${roofFill}" ${line(5)}/>`);
   if (!home) {
-    for (let y = house.peakY + 14; y < house.eaveY; y += 13) {
-      const t = (y - house.peakY) / (house.eaveY - house.peakY);
-      const half = ((house.right - house.left) / 2 + 6) * t;
-      parts.push(
-        `<path d="M${X(house.peakX - half)} ${Y(y)} H${X(house.peakX + half)}" stroke="#000" stroke-opacity="0.18" stroke-width="2"/>`,
-      );
-    }
+    parts.push(
+      `<path d="M${X(house.peakX + 10)} ${Y(house.peakY + 12)} L${X(house.right - 8)} ${Y(house.eaveY - 4)}" stroke="${palette.roofShade}" stroke-width="7" stroke-linecap="round"/>`,
+    );
   }
+  const snow = `${X(house.left - 4)},${Y(house.eaveY)} ${X(house.peakX)},${Y(house.peakY - 4)} ${X(house.right + 4)},${Y(house.eaveY)}`;
   parts.push(
-    `<path d="M${X(house.left - 6)} ${Y(house.eaveY + 4)} H${X(house.right + 6)}" stroke="#000" stroke-opacity="0.3" stroke-width="5"/>`,
-    `<polyline points="${X(house.left - 4)},${Y(house.eaveY)} ${X(house.peakX)},${Y(house.peakY - 4)} ${X(house.right + 4)},${Y(house.eaveY)}" fill="none" stroke="#f4f7fb" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`,
+    `<polyline points="${snow}" fill="none" stroke="${INK}" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>`,
+    `<polyline points="${snow}" fill="none" stroke="${SNOW}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>`,
   );
   for (const [dx, r] of [
-    [0.22, 4],
-    [0.4, 3],
-    [0.68, 4.5],
-    [0.84, 3],
+    [0.22, 5],
+    [0.4, 3.5],
+    [0.68, 5.5],
+    [0.84, 3.5],
   ] as const) {
     const x = house.left + (house.right - house.left) * dx;
     const roofY =
       x <= house.peakX
         ? house.eaveY - ((x - house.left) / (house.peakX - house.left)) * 60
         : house.eaveY - ((house.right - x) / (house.right - house.peakX)) * 60;
-    parts.push(`<circle cx="${X(x)}" cy="${Y(roofY + 4)}" r="${n(r)}" fill="#f4f7fb"/>`);
+    parts.push(`<circle cx="${X(x)}" cy="${Y(roofY + 5)}" r="${n(r)}" fill="${SNOW}" ${line(3)}/>`);
   }
   parts.push(
-    `<rect x="${X(chimney.left - 5)}" y="${Y(chimney.topY - 6)}" width="${n(CHIMNEY_WIDTH + 10)}" height="12" rx="6" fill="#f4f7fb"/>`,
+    `<polyline points="${snow}" fill="none" stroke="${SNOW}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>`,
+    `<rect x="${X(chimney.left - 6)}" y="${Y(chimney.topY - 7)}" width="${n(CHIMNEY_WIDTH + 12)}" height="13" rx="6.5" fill="${SNOW}" ${line(4)}/>`,
   );
 
   const doorX = house.peakX - 16;
   const doorTop = GROUND_Y - 52;
+  const doorPath = `M${X(doorX)} ${Y(GROUND_Y + 2)} V${Y(doorTop + 14)} Q${X(doorX)} ${Y(doorTop)} ${X(doorX + 16)} ${Y(doorTop)} Q${X(doorX + 32)} ${Y(doorTop)} ${X(doorX + 32)} ${Y(doorTop + 14)} V${Y(GROUND_Y + 2)}`;
   parts.push(
-    `<rect x="${X(doorX - 4)}" y="${Y(doorTop - 4)}" width="40" height="58" rx="15" fill="#000" opacity="0.25"/>`,
-    `<path d="M${X(doorX)} ${Y(GROUND_Y)} V${Y(doorTop + 14)} Q${X(doorX)} ${Y(doorTop)} ${X(doorX + 16)} ${Y(doorTop)} Q${X(doorX + 32)} ${Y(doorTop)} ${X(doorX + 32)} ${Y(doorTop + 14)} V${Y(GROUND_Y)} Z" fill="${home ? "#2f8f5b" : pick(doors, id)}"/>`,
-    `<circle cx="${X(doorX + 25)}" cy="${Y(GROUND_Y - 24)}" r="2.2" fill="#ffd166"/>`,
-    `<circle cx="${X(house.peakX)}" cy="${Y(doorTop + 18)}" r="8" fill="none" stroke="#2f8f5b" stroke-width="5"/>`,
-    `<circle cx="${X(house.peakX - 4)}" cy="${Y(doorTop + 13)}" r="1.6" fill="#d63a3a"/>`,
-    `<circle cx="${X(house.peakX + 5)}" cy="${Y(doorTop + 20)}" r="1.6" fill="#d63a3a"/>`,
-    `<path d="M${X(house.peakX - 4)} ${Y(doorTop + 26)} L${X(house.peakX)} ${Y(doorTop + 24)} L${X(house.peakX + 4)} ${Y(doorTop + 26)} L${X(house.peakX)} ${Y(doorTop + 28)} Z" fill="#d63a3a"/>`,
+    `<path d="${doorPath} Z" fill="${palette.door}" ${line(4)}/>`,
+    `<circle cx="${X(doorX + 25)}" cy="${Y(GROUND_Y - 24)}" r="3" fill="${KNOB}" ${line(1.5)}/>`,
+    `<circle cx="${X(house.peakX)}" cy="${Y(doorTop + 18)}" r="8" fill="none" stroke="${INK}" stroke-width="8"/>`,
+    `<circle cx="${X(house.peakX)}" cy="${Y(doorTop + 18)}" r="8" fill="none" stroke="${WREATH}" stroke-width="4.5"/>`,
+    `<circle cx="${X(house.peakX - 4)}" cy="${Y(doorTop + 13)}" r="1.8" fill="${BERRY}"/>`,
+    `<circle cx="${X(house.peakX + 5)}" cy="${Y(doorTop + 20)}" r="1.8" fill="${BERRY}"/>`,
+    `<path d="M${X(house.peakX - 4)} ${Y(doorTop + 26)} L${X(house.peakX)} ${Y(doorTop + 24)} L${X(house.peakX + 4)} ${Y(doorTop + 26)} L${X(house.peakX)} ${Y(doorTop + 28)} Z" fill="${BERRY}" ${line(1.5)}/>`,
   );
 
   for (const top of windowTops) {
     parts.push(
-      `<rect x="${X(top.x - 3)}" y="${Y(top.y - 3)}" width="${n(WINDOW.width + 6)}" height="${n(WINDOW.height + 6)}" rx="2" fill="#1a2540"/>`,
-      `<rect x="${X(top.x)}" y="${Y(top.y)}" width="${n(WINDOW.width)}" height="${n(WINDOW.height)}" fill="#24324f"/>`,
-      `<path d="M${X(top.x + 3)} ${Y(top.y + 3)} L${X(top.x + 10)} ${Y(top.y + 3)} L${X(top.x + 3)} ${Y(top.y + 12)} Z" fill="#fff" opacity="0.12"/>`,
-      `<path d="M${X(top.x + WINDOW.width / 2)} ${Y(top.y)} V${Y(top.y + WINDOW.height)} M${X(top.x)} ${Y(top.y + WINDOW.height / 2)} H${X(top.x + WINDOW.width)}" stroke="#1a2540" stroke-width="2.4"/>`,
-      `<rect x="${X(top.x - 5)}" y="${Y(top.y + WINDOW.height + 1)}" width="${n(WINDOW.width + 10)}" height="5" rx="2.5" fill="#f4f7fb"/>`,
+      `<rect x="${X(top.x)}" y="${Y(top.y)}" width="${n(WINDOW.width)}" height="${n(WINDOW.height)}" rx="3" fill="${GLASS}" ${line(4)}/>`,
+      `<path d="M${X(top.x + 4)} ${Y(top.y + 4)} L${X(top.x + 10)} ${Y(top.y + 4)} L${X(top.x + 4)} ${Y(top.y + 12)} Z" fill="#ffffff" opacity="0.3"/>`,
+      `<path d="M${X(top.x + WINDOW.width / 2)} ${Y(top.y)} V${Y(top.y + WINDOW.height)} M${X(top.x)} ${Y(top.y + WINDOW.height / 2)} H${X(top.x + WINDOW.width)}" stroke="${INK}" stroke-width="3"/>`,
+      `<rect x="${X(top.x - 5)}" y="${Y(top.y + WINDOW.height + 1)}" width="${n(WINDOW.width + 10)}" height="6" rx="3" fill="${SNOW}" ${line(2.5)}/>`,
     );
   }
 
   if (home || id % 2 === 0) parts.push(lights(wallLeft, wallRight, house.eaveY + 9, X, Y));
   if (home) {
     parts.push(
-      `<circle cx="${X(house.peakX)}" cy="${Y(doorTop - 10)}" r="5" fill="#ffd166"/>`,
-      `<circle cx="${X(house.peakX)}" cy="${Y(doorTop - 10)}" r="12" fill="#ffd166" opacity="0.25"/>`,
-      `<rect x="${X(doorX - 6)}" y="${Y(GROUND_Y - 4)}" width="44" height="6" rx="2" fill="#a82a2f"/>`,
+      `<circle cx="${X(house.peakX)}" cy="${Y(doorTop - 10)}" r="14" fill="#ffe27a" opacity="0.35"/>`,
+      `<circle cx="${X(house.peakX)}" cy="${Y(doorTop - 10)}" r="6" fill="#ffe27a" ${line(2.5)}/>`,
+      `<rect x="${X(doorX - 6)}" y="${Y(GROUND_Y - 5)}" width="44" height="7" rx="3" fill="${BERRY}" ${line(2.5)}/>`,
     );
   }
 
@@ -169,14 +198,14 @@ function lights(
   Y: (y: number) => string,
 ): string {
   const parts = [
-    `<path d="M${X(left)} ${Y(y)} Q${X((left + right) / 2)} ${Y(y + 10)} ${X(right)} ${Y(y)}" fill="none" stroke="#1b2333" stroke-width="1.4"/>`,
+    `<path d="M${X(left)} ${Y(y)} Q${X((left + right) / 2)} ${Y(y + 10)} ${X(right)} ${Y(y)}" fill="none" stroke="${INK}" stroke-width="2"/>`,
   ];
   const count = Math.max(5, Math.round((right - left) / 22));
   for (let i = 0; i <= count; i += 1) {
     const t = i / count;
     const x = left + (right - left) * t;
     const sag = 20 * t * (1 - t);
-    parts.push(`<circle cx="${X(x)}" cy="${Y(y + sag + 3)}" r="3.2" fill="${pick(bulbs, i)}"/>`);
+    parts.push(`<circle cx="${X(x)}" cy="${Y(y + sag + 4)}" r="3.6" fill="${pick(bulbs, i)}" ${line(1.6)}/>`);
   }
   return parts.join("");
 }
@@ -187,15 +216,15 @@ function neighbours(house: House, X: (x: number) => string, Y: (y: number) => st
   const leftEdge = house.left - HOME_MARGIN;
   const rightEdge = house.right + HOME_MARGIN;
   const block = (from: number, to: number, roofFrom: number, roofTo: number) => `
-    <rect x="${X(from)}" y="${Y(eave)}" width="${n(to - from)}" height="${n(GROUND_Y - eave + 2)}" fill="url(#brickDim)"/>
-    <polygon points="${X(roofFrom)},${Y(eave + 2)} ${X(roofFrom)},${Y(ridge)} ${X(roofTo)},${Y(ridge)} ${X(roofTo)},${Y(eave + 2)}" fill="url(#tilesDim)"/>
-    <path d="M${X(roofFrom)} ${Y(ridge + 2)} H${X(roofTo)}" stroke="#f4f7fb" stroke-width="6" stroke-linecap="round"/>
-    <rect x="${X(from)}" y="${Y(eave)}" width="${n(to - from)}" height="${n(GROUND_Y - eave + 2)}" fill="#0b1d3a" opacity="0.35"/>`;
+    <rect x="${X(from)}" y="${Y(eave)}" width="${n(to - from)}" height="${n(GROUND_Y - eave + 6)}" fill="url(#brickDim)" ${line(4)}/>
+    <polygon points="${X(roofFrom)},${Y(eave + 2)} ${X(roofFrom)},${Y(ridge)} ${X(roofTo)},${Y(ridge)} ${X(roofTo)},${Y(eave + 2)}" fill="url(#tilesDim)" ${line(4)}/>
+    <path d="M${X(roofFrom)} ${Y(ridge + 1)} H${X(roofTo)}" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>
+    <path d="M${X(roofFrom)} ${Y(ridge + 1)} H${X(roofTo)}" stroke="${SNOW}" stroke-width="7" stroke-linecap="round"/>`;
   const window = (x: number) =>
-    `<rect x="${X(x)}" y="${Y(eave + 22)}" width="24" height="28" fill="#ffb347" opacity="0.55"/>
-     <path d="M${X(x + 12)} ${Y(eave + 22)} V${Y(eave + 50)} M${X(x)} ${Y(eave + 36)} H${X(x + 24)}" stroke="#5e3426" stroke-width="2"/>`;
-  return `${block(leftEdge, house.left + 12, leftEdge, house.left + 2)}
-    ${block(house.right - 12, rightEdge, house.right - 2, rightEdge)}
+    `<rect x="${X(x)}" y="${Y(eave + 22)}" width="24" height="28" rx="3" fill="#ffe27a" opacity="0.85" ${line(3)}/>
+     <path d="M${X(x + 12)} ${Y(eave + 22)} V${Y(eave + 50)} M${X(x)} ${Y(eave + 36)} H${X(x + 24)}" stroke="${INK}" stroke-width="2.5"/>`;
+  return `${block(leftEdge + 3, house.left + 12, leftEdge + 3, house.left + 2)}
+    ${block(house.right - 12, rightEdge - 3, house.right - 2, rightEdge - 3)}
     ${window(leftEdge + 50)}
     ${window(rightEdge - 74)}`;
 }

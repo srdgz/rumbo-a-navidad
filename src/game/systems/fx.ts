@@ -2,7 +2,7 @@ import type * as Phaser from "phaser";
 import { ItemKeys } from "../art/items";
 import { Depth } from "../style";
 
-const CONFETTI = [0xff6b6b, 0xffd166, 0x6be3a0, 0x7fb8ff, 0xc99bff, 0xf4f7fb];
+const CONFETTI = [0xff4d63, 0xffd54a, 0x5fe0c8, 0xff7eb3, 0xb69cff, 0xfff6e9];
 
 function burst(
   scene: Phaser.Scene,
@@ -21,7 +21,7 @@ function burst(
   });
 }
 
-export function sparkles(scene: Phaser.Scene, x: number, y: number, tint = 0xffd166): void {
+export function sparkles(scene: Phaser.Scene, x: number, y: number, tint = 0xffd54a): void {
   burst(scene, x, y, ItemKeys.sparkle, 10, {
     speed: { min: 60, max: 200 },
     scale: { start: 0.8, end: 0 },
@@ -77,7 +77,7 @@ export function goldenTrail(
       rotate: { min: 0, max: 180 },
       lifespan: 700,
       frequency: 45,
-      tint: [0xffd166, 0xffe9a8, 0xfff6d6],
+      tint: [0xffd54a, 0xffe9a8, 0xff9cc6],
       blendMode: "ADD",
     })
     .setDepth(Depth.sleigh - 1);

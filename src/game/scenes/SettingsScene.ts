@@ -7,7 +7,7 @@ import { publish } from "../../platform/testHooks";
 import { showAppleInstallHelp } from "../ui/installHelp";
 import { texts } from "../../texts";
 import { getSave, updateSave } from "../save";
-import { colors, textStyle } from "../style";
+import { colors, textColors, textStyle, titleStyle } from "../style";
 import { Backdrop } from "../systems/Backdrop";
 import { Button, drawPanel } from "../ui/Button";
 import { VolumeControl } from "../ui/VolumeControl";
@@ -39,7 +39,7 @@ export class SettingsScene extends Phaser.Scene {
 
     new Backdrop(this, "pueblo");
     drawPanel(this, cx, 385, 800, 600);
-    this.add.text(cx, 48, texts.settings.title, textStyle(44, "#ffd166")).setOrigin(0.5);
+    this.add.text(cx, 48, texts.settings.title, titleStyle(46, textColors.yellow)).setOrigin(0.5);
     new Button(
       this,
       100,
@@ -57,7 +57,7 @@ export class SettingsScene extends Phaser.Scene {
     );
 
     this.add.text(LEFT, 130, texts.settings.difficulty, textStyle(26)).setOrigin(0, 0.5);
-    const help = this.add.text(cx, 192, "", textStyle(20, "#c5cfdd")).setOrigin(0.5);
+    const help = this.add.text(cx, 192, "", textStyle(20, textColors.muted)).setOrigin(0.5);
     const easy = new Button(
       this,
       640,
@@ -107,7 +107,7 @@ export class SettingsScene extends Phaser.Scene {
 
     this.add.text(LEFT, 440, texts.settings.name, textStyle(26)).setOrigin(0, 0.5);
     this.add
-      .text(LEFT + 200, 440, save.playerName || texts.settings.noName, textStyle(26, "#9fe3ff"))
+      .text(LEFT + 200, 440, save.playerName || texts.settings.noName, textStyle(26, textColors.mint))
       .setOrigin(0, 0.5);
     new Button(
       this,
@@ -121,7 +121,7 @@ export class SettingsScene extends Phaser.Scene {
       { width: 180, height: 58, kind: "secondary", fontSize: 24 },
     );
 
-    const status = this.add.text(cx, 610, "", textStyle(22, "#9fe3ff")).setOrigin(0.5);
+    const status = this.add.text(cx, 610, "", textStyle(22, textColors.mint)).setOrigin(0.5);
     const install = this.addInstallButton(cx + 170, 540);
     new Button(
       this,
