@@ -50,7 +50,7 @@ export class TitleScene extends Phaser.Scene {
     const { playerName } = getSave();
     if (playerName) {
       this.add
-        .text(cx, 290, texts.titleScreen.hello(playerName), textStyle(32, "#9fe3ff"))
+        .text(cx, 290, texts.titleScreen.hello(playerName), textStyle(32, "#ffd166"))
         .setOrigin(0.5)
         .setDepth(Depth.popups);
     }

@@ -16,7 +16,7 @@ export class HudScene extends Phaser.Scene {
   private gifts!: Phaser.GameObjects.Text;
   private delivered!: Phaser.GameObjects.Text;
   private score!: Phaser.GameObjects.Text;
-  private bell!: Phaser.GameObjects.Container;
+  private bell!: Phaser.GameObjects.Image;
   private hint: Phaser.GameObjects.Text | null = null;
   private shownScore = 0;
   private endless = false;

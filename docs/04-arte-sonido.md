@@ -19,7 +19,7 @@ Ilustración **plana, redondeada y cálida**, como un cuento: formas simples, si
 
 Cada escenario cambia el tono del cielo y del fondo, pero mantiene esta paleta.
 
-**Título:** «Rumbo a Navidad» usa la fuente libre **Titan One** (SIL OFL), dorada con borde rojo oscuro y una capa de nieve dibujada en código sobre cada letra, con bordes ondulados y alguna gota. Se eligió en vez de Christmas Mallow, que inspiró el estilo, porque esa es una demo solo para uso personal y el repositorio es público. El archivo de la fuente y su licencia están en `src/game/art/fonts/`. El resto de textos sigue con la letra del sistema.
+**Títulos:** «Rumbo a Navidad» en la portada y «¡Feliz Navidad!» en el final usan la fuente libre **Titan One** (SIL OFL), en rojo con borde granate y una capa de nieve dibujada en código sobre cada letra, con bordes ondulados y alguna gota. El saludo «¡Hola, …!» de la portada va en amarillo. Se eligió en vez de Christmas Mallow, que inspiró el estilo, porque esa es una demo solo para uso personal y el repositorio es público. El archivo de la fuente y su licencia están en `src/game/art/fonts/`. El resto de textos sigue con la letra del sistema.
 
 ## Capas de fondo (parallax)
 
@@ -97,7 +97,7 @@ Es un **adosado de ladrillo visto con tejado de tejas rojas**, entre dos casas v
 - Las partituras están en `src/game/audio/songs.ts` y los instrumentos en `AudioEngine.ts`.
 - El sonido empieza con el primer toque o la primera tecla, porque los navegadores no dejan sonar nada antes.
 - Al pasar a segundo plano el sonido se suspende, y vuelve al regresar.
-- El «¡Jo, jo, jo!» es una voz grave sintetizada: cada sílaba empieza con un soplo de ruido (la «j») y sigue con la vocal «o», hecha con las resonancias de una voz real (unos 450, 850 y 2400 Hz). El tono baja de una sílaba a la siguiente, como una risa.
+- El «¡Jo, jo, jo!» es el único sonido grabado: una risa de Santa CC0 de Freesound, recortada a los tres «ho» (2,7 s). Si se entregan varios regalos seguidos, no empieza otra risa hasta que la anterior casi ha terminado, para que no se amontonen.
 
 ## Licencias
 
