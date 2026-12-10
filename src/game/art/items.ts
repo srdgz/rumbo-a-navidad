@@ -6,6 +6,7 @@ export const ItemKeys = {
   cookie: "art-cookie",
   giftbox: "art-giftbox",
   bell: "art-bell",
+  bellMissing: "art-bell-missing",
   flake: "art-flake",
   sparkle: "art-sparkle",
   puff: "art-puff",
@@ -120,6 +121,15 @@ export function collectibleTextures(): ArtTexture[] {
       <path d="M27 24 Q24 34 25 44" stroke="#fff6c9" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.8"/>
       <path d="M36 16 Q26 6 22 12 Q22 18 36 16 Q46 6 50 12 Q50 18 36 16 Z" fill="#d63a3a"/>
       <circle cx="36" cy="15" r="3.5" fill="#a82a2f"/>`,
+    ),
+    single(
+      ItemKeys.bellMissing,
+      72,
+      76,
+      `<path d="M36 16 Q20 16 20 36 Q20 48 12 56 L60 56 Q52 48 52 36 Q52 16 36 16 Z" fill="#3a4d78" stroke="#7d92bf" stroke-width="2.5"/>
+      <rect x="10" y="54" width="52" height="7" rx="3.5" fill="#55699a"/>
+      <circle cx="36" cy="65" r="5.5" fill="#55699a"/>
+      <path d="M36 16 Q26 6 22 12 Q22 18 36 16 Q46 6 50 12 Q50 18 36 16 Z" fill="#55699a"/>`,
     ),
   ];
 }

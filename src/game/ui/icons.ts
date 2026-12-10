@@ -1,8 +1,10 @@
 import type * as Phaser from "phaser";
+import { ItemKeys } from "../art/items";
 import { colors } from "../style";
 
 const EMPTY = 0x2c3e66;
 const EMPTY_EDGE = 0x4a5f8f;
+const BELL_SIZE = 26;
 
 export function drawHeart(
   g: Phaser.GameObjects.Graphics,
@@ -44,16 +46,8 @@ export function bellIcon(
   y: number,
   size: number,
   found: boolean,
-): Phaser.GameObjects.Container {
-  const color = found ? colors.gold : EMPTY;
-  const rim = found ? 0xf0b43c : EMPTY_EDGE;
-  const s = size / 15;
-  return scene.add.container(x, y, [
-    scene.add.triangle(0, 0, -12 * s, 12 * s, 12 * s, 12 * s, 0, -15 * s, color),
-    scene.add.circle(0, -4 * s, 10 * s, color),
-    scene.add.rectangle(0, 12 * s, 28 * s, 5 * s, rim),
-    scene.add.circle(0, 16 * s, 4 * s, rim),
-  ]);
+): Phaser.GameObjects.Image {
+  return scene.add.image(x, y, found ? ItemKeys.bell : ItemKeys.bellMissing).setScale(size / BELL_SIZE);
 }
 
 export function lockIcon(
