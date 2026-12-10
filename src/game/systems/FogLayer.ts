@@ -2,7 +2,7 @@ import * as Phaser from "phaser";
 import { GAME_HEIGHT, GAME_WIDTH, SLEIGH_SCREEN_X } from "../../core/world";
 import { Depth } from "../style";
 
-const FOG_COLOR = 0xd7dde6;
+const FOG_COLOR = 0xdcd6f2;
 const MAX_ALPHA = 0.88;
 const FOG_LEFT = SLEIGH_SCREEN_X + 220;
 
