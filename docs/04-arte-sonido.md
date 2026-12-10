@@ -50,6 +50,10 @@ Cada escenario cambia el tono del cielo y de las colinas dentro de la noche azul
 
 Sigue siendo reconocible: adosado de ladrillo visto (en melocotón con ladrillos marcados), tejado de tejas rojas, puerta verde con corona, farolillo, felpudo rojo y guirnalda de luces. La chimenea especial mantiene el borde dorado y la estrella grande.
 
+### Icono de la app
+
+Un regalo rojo con lazo amarillo cae en una chimenea de ladrillo melocotón con nieve, sobre la noche azul con luna y destellos. Lo dibuja `scripts/icon-art.ts` y `npm run icons` lo convierte en los PNG de la PWA, el icono del iPad, el SVG de la pestaña y `favicon.ico` (16, 32 y 48 px). En los tamaños de pestaña se quitan la luna y los destellos y el regalo y la chimenea se ven más grandes, para que se reconozcan.
+
 ## Capas de fondo (parallax)
 
 | Capa      | Contenido                                | Velocidad respecto al mundo |

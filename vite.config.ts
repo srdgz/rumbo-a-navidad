@@ -1,14 +1,14 @@
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
-const SKY = "#0b1d3a";
+const SKY = "#0f2257";
 
 export default defineConfig({
   plugins: [
     VitePWA({
       registerType: "prompt",
       injectRegister: "script-defer",
-      includeAssets: ["icons/icon.svg", "icons/apple-touch-icon.png"],
+      includeAssets: ["favicon.ico", "icons/icon.svg", "icons/favicon-32.png", "icons/apple-touch-icon.png"],
       manifest: {
         name: "Rumbo a Navidad",
         short_name: "Rumbo a Navidad",
