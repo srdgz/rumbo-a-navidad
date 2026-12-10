@@ -4,6 +4,7 @@ import { GAME_WIDTH } from "../../core/world";
 import { levels } from "../../levels";
 import { publish } from "../../platform/testHooks";
 import { texts } from "../../texts";
+import { snowTitle } from "../ui/snowTitle";
 import { Sleigh } from "../entities/Sleigh";
 import { getSave } from "../save";
 import { Depth, textStyle } from "../style";
@@ -31,7 +32,7 @@ export class EndingScene extends Phaser.Scene {
     this.sleigh = new Sleigh(this, 200, 520);
 
     const front = (object: Phaser.GameObjects.Components.Depth) => object.setDepth(Depth.popups);
-    front(this.add.text(cx, 110, texts.ending.title, textStyle(76, "#ffd166")).setOrigin(0.5));
+    front(snowTitle(this, cx, 110, texts.ending.title, 84));
     front(
       this.add
         .text(cx, 215, texts.ending.message(save.playerName || null), {

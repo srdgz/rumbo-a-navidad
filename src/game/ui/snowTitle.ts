@@ -3,9 +3,9 @@ import type * as Phaser from "phaser";
 export const TITLE_FONT = "Titan One";
 
 const RESOLUTION = 2;
-const LETTER_TOP = "#ffe08a";
-const LETTER_BOTTOM = "#f0a830";
-const EDGE = "#5a1d22";
+const LETTER_TOP = "#ff5b5b";
+const LETTER_BOTTOM = "#c8141f";
+const EDGE = "#3d0a10";
 const SNOW = "#ffffff";
 const SNOW_SHADE = "rgba(170, 200, 235, 0.55)";
 const SNOW_DEPTH = 0.2;
